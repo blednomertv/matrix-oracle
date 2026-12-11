@@ -2980,6 +2980,15 @@ select {
 
     const normalFile = oracleImg.dataset.normalSrc || 'oracle.png';
     const blushFile = key === 'friend' ? 'oracle_love_blush.png' : key === 'love' ? 'oracle_friend_blush.png' : 'oracle_work_blush.png';
+const voiceFile = key === 'friend' ? 'alice.mp3' : key === 'love' ? 'archon.mp3' : 'serena.mp3';
+if (window.activeOracleVoice) {
+  window.activeOracleVoice.pause();
+  window.activeOracleVoice.currentTime = 0;
+}
+window.activeOracleVoice = new Audio(voiceFile);
+window.activeOracleVoice.volume = 0.85;
+window.activeOracleVoice.play().catch(() => {});
+
 
 
     oracleImg.src = blushFile;
