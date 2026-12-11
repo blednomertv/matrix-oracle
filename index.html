@@ -2979,7 +2979,8 @@ select {
     }
 
     const normalFile = oracleImg.dataset.normalSrc || 'oracle.png';
-    const blushFile = `oracle_${key}_blush.png`;
+    const blushFile = key === 'friend' ? 'oracle_love_blush.png' : key === 'love' ? 'oracle_friend_blush.png' : 'oracle_work_blush.png';
+
 
     oracleImg.src = blushFile;
 
