@@ -3055,6 +3055,94 @@ select {
 </script>
 
 
+<script>
+(function() {
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  let ctx = null;
+
+  function initAudio() {
+    if (!ctx) ctx = new AudioCtx();
+    if (ctx.state === 'suspended') ctx.resume();
+  }
+
+  // Генератор звуков для кнопок и запуска расчёта
+  function playTone(freq, type = 'sine', duration = 0.4, volume = 0.15, slideTo = null) {
+    initAudio();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, ctx.currentTime);
+    if (slideTo) {
+      osc.frequency.exponentialRampToValueAtTime(slideTo, ctx.currentTime + duration);
+    }
+
+    gain.gain.setValueAtTime(0.001, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(volume, ctx.currentTime + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+
+    osc.start();
+    osc.stop(ctx.currentTime + duration);
+  }
+
+  // Воспроизведение твоих аудиофайлов
+  function playAudioFile(filename, volume = 0.8) {
+    const audio = new Audio(filename);
+    audio.volume = volume;
+    audio.play().catch(() => {});
+  }
+
+  const SFX = {
+    // Замени названия файлов в кавычках на свои
+    alice:  () => playAudioFile('alice.mp3'),
+    archon: () => playAudioFile('archon.mp3'),
+    serena: () => playAudioFile('serena.mp3'),
+
+    // Системные звуки интерфейса
+    click: () => {
+      playTone(320, 'sine', 0.09, 0.08, 180);
+    },
+    cast: () => {
+      [261.6, 329.6, 392.0, 523.2].forEach((note, i) => {
+        setTimeout(() => playTone(note, 'sine', 0.8, 0.1), i * 110);
+      });
+    }
+  };
+
+  document.addEventListener('click', (e) => {
+    const target = e.target;
+
+    // 1. Клик по картинке персонажа
+    if (target.closest('#oracle-character')) {
+      const currentSkin = localStorage.getItem('userSkin') || 'alice';
+      if (SFX[currentSkin]) SFX[currentSkin]();
+      return;
+    }
+
+    // 2. Клик по кнопке смены персонажа (Элис / Архонт / Серена)
+    const skinBtn = target.closest('.skin-btn');
+    if (skinBtn && skinBtn.dataset.skin) {
+      const skin = skinBtn.dataset.skin;
+      if (SFX[skin]) SFX[skin]();
+      return;
+    }
+
+    // 3. Клик по кнопке расчёта матрицы
+    if (target.closest('button') && target.closest('button').textContent.includes('Рассчитать матрицу')) {
+      SFX.cast();
+      return;
+    }
+
+    // 4. Клик по остальным кнопкам и переключателям
+    if (target.closest('button, label, select')) {
+      SFX.click();
+    }
+  });
+})();
+</script>
 </body>
 </html>
 
