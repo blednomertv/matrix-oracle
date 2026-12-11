@@ -1554,6 +1554,48 @@ label:has(input[name="relation"]) {
   justify-content: center !important;
   text-align: center !important;
 }
+header, .topbar, .site-header {
+  padding-right: 175px !important;
+}/* Убираем старый плоский фон и ставим многослойный мистический */
+.ambient {
+  display: none !important;
+}
+
+body {
+  background-color: #090714 !important;
+  background-image:
+    radial-gradient(circle at 75% 42%, rgba(168, 124, 246, 0.18) 0%, rgba(88, 56, 165, 0.08) 32%, transparent 65%),
+    radial-gradient(circle at 22% 25%, rgba(56, 189, 248, 0.10) 0%, transparent 50%),
+    radial-gradient(circle at 50% 95%, rgba(235, 195, 130, 0.10) 0%, transparent 55%),
+    linear-gradient(160deg, #0b0818 0%, #130d29 48%, #080712 100%) !important;
+  background-attachment: fixed !important;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Тонкая вращающаяся сакральная геометрия на фоне */
+body::before {
+  content: "";
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 920px;
+  height: 920px;
+  transform: translate(-50%, -50%);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 800 800' fill='none'%3E%3Ccircle cx='400' cy='400' r='380' stroke='%23ebd7af' stroke-opacity='0.06' stroke-width='1'/%3E%3Ccircle cx='400' cy='400' r='310' stroke='%23ebd7af' stroke-opacity='0.05' stroke-width='1' stroke-dasharray='6 8'/%3E%3Ccircle cx='400' cy='400' r='220' stroke='%23c084fc' stroke-opacity='0.06' stroke-width='1'/%3E%3Cpolygon points='400,20 780,400 400,780 20,400' stroke='%23ebd7af' stroke-opacity='0.045' stroke-width='1'/%3E%3Cpolygon points='131,131 669,131 669,669 131,669' stroke='%23ebd7af' stroke-opacity='0.045' stroke-width='1'/%3E%3C/svg%3E");
+  background-size: contain;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  z-index: 0;
+  animation: bgMandalaSpin 140s linear infinite;
+}
+
+@keyframes bgMandalaSpin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to   { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+
 
 </style>
 </head>
@@ -2211,9 +2253,20 @@ label:has(input[name="relation"]) {
   return option;
 }
 
+function isLeapYear(year) {
+  const y = Number(year);
+  return (y % 4 === 0 && y % 100 !== 0) || (y % 400 === 0);
+}
+
 function daysInMonth(month, year) {
-  if (!month || !year) return 31;
-  return new Date(Number(year), Number(month), 0).getDate();
+  const m = Number(month);
+  if (!m) return 31;
+  if ([4, 6, 9, 11].includes(m)) return 30;
+  if (m === 2) {
+    if (!year) return 29;
+    return isLeapYear(year) ? 29 : 28;
+  }
+  return 31;
 }
 
 function initDateSelects(suffix) {
@@ -2221,24 +2274,32 @@ function initDateSelects(suffix) {
   const month = document.getElementById(`month${suffix}`);
   const year = document.getElementById(`year${suffix}`);
 
-  day.append(createOption("", "—"));
-  for (let value = 1; value <= 31; value += 1) day.append(createOption(value, value));
-
   month.append(createOption("", "Месяц"));
   MONTHS.forEach((name, index) => month.append(createOption(index + 1, name)));
 
   year.append(createOption("", "Год"));
-  for (let value = 2012; value >= 1900; value -= 1) year.append(createOption(value, value));
+  for (let value = 2012; value >= 1900; value -= 1) {
+    year.append(createOption(value, value));
+  }
 
   const syncDays = () => {
-    const previous = day.value;
+    const previous = Number(day.value);
     const maximum = daysInMonth(month.value, year.value);
-    Array.from(day.options).forEach((option, index) => {
-      if (index > 0) option.hidden = Number(option.value) > maximum;
-    });
-    if (previous && Number(previous) <= maximum) day.value = previous;
-    if (Number(day.value) > maximum) day.value = "";
+
+    day.innerHTML = "";
+    day.append(createOption("", "—"));
+    for (let value = 1; value <= maximum; value += 1) {
+      day.append(createOption(value, value));
+    }
+
+    if (previous && previous <= maximum) {
+      day.value = String(previous);
+    } else {
+      day.value = "";
+    }
   };
+
+  syncDays();
 
   month.addEventListener("change", syncDays);
   year.addEventListener("change", syncDays);
@@ -2994,10 +3055,11 @@ if (window.activeOracleVoice) {
   window.activeOracleVoice.pause();
   window.activeOracleVoice.currentTime = 0;
 }
-window.activeOracleVoice = new Audio(voiceFile);
-window.activeOracleVoice.volume = (key === 'love') ? 1.0 : 0.85;
-
-window.activeOracleVoice.play().catch(() => {});
+if (!window.isSoundMuted) {
+  window.activeOracleVoice = new Audio(voiceFile);
+  window.activeOracleVoice.volume = (key === 'love') ? 1.0 : 0.85;
+  window.activeOracleVoice.play().catch(() => {});
+}
 
 
 
@@ -3086,7 +3148,8 @@ window.activeOracleVoice.play().catch(() => {});
   }
 
   // Генератор звуков для кнопок и запуска расчёта
-  function playTone(freq, type = 'sine', duration = 0.4, volume = 0.15, slideTo = null) {
+  function playTone(freq, type = 'sine', duration = 0.4, volume = 0.15, slideTo = null) {if (window.isSoundMuted) return;
+
     initAudio();
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
@@ -3161,6 +3224,235 @@ window.activeOracleVoice.play().catch(() => {});
       SFX.click();
     }
   });
+  // Кнопка включения / выключения звука в верхней панели
+  window.isSoundMuted = localStorage.getItem('isSoundMuted') === 'true';
+
+  function initMuteButton() {
+    const walletBar = document.getElementById('wallet-bar');
+    if (!walletBar || document.getElementById('mute-toggle-btn')) return;
+
+    const muteBtn = document.createElement('button');
+    muteBtn.id = 'mute-toggle-btn';
+    muteBtn.type = 'button';
+    muteBtn.title = 'Включить или выключить звук';
+    muteBtn.style.cssText = 'background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: #f6efe2; border-radius: 999px; padding: 4px 10px; font-size: 13px; cursor: pointer; margin-right: 8px; transition: opacity 0.2s;';
+    muteBtn.textContent = window.isSoundMuted ? '🔇' : '🔊';
+
+    muteBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      window.isSoundMuted = !window.isSoundMuted;
+      localStorage.setItem('isSoundMuted', String(window.isSoundMuted));
+      muteBtn.textContent = window.isSoundMuted ? '🔇' : '🔊';
+
+      if (window.isSoundMuted && window.activeOracleVoice) {
+        window.activeOracleVoice.pause();
+        window.activeOracleVoice.currentTime = 0;
+      }
+    });
+
+    walletBar.prepend(muteBtn);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initMuteButton);
+  } else {
+    initMuteButton();
+  }
+
+})();
+</script>
+<script>
+(function() {
+  // Создаём фоновый холст для интерактивного звёздного неба
+  const canvas = document.createElement('canvas');
+  canvas.id = 'mystic-starfield';
+  canvas.style.cssText = 'position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none;';
+  document.body.prepend(canvas);
+
+  const ctx = canvas.getContext('2d');
+  let width = 0, height = 0;
+  let stars = [];
+  let sparks = [];
+
+  function resize() {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // Создаём 65 звёзд разных размеров и оттенков (золото, лаванда, бирюза)
+  const STAR_COLORS = ['#ffe6a3', '#d8b4fe', '#a5f3fc', '#ffffff'];
+  function createStar(fadeIn = false) {
+    return {
+      x: Math.random() * width,
+      y: Math.random() * height,
+      r: 1.3 + Math.random() * 2.2,
+      color: STAR_COLORS[Math.floor(Math.random() * STAR_COLORS.length)],
+      phase: Math.random() * Math.PI * 2,
+      speed: 0.015 + Math.random() * 0.025,
+      alpha: fadeIn ? 0 : 0.6 + Math.random() * 0.4,
+      respawnTimer: 0
+    };
+  }
+
+  for (let i = 0; i < 65; i++) {
+    stars.push(createStar(false));
+  }
+
+  // Лёгкий звук искры при взрыве звезды (учитывает кнопку отключения звука)
+    // Мягкий хрустальный перезвон при взрыве звезды
+  function playStarPop() {
+    if (window.isSoundMuted) return;
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const aCtx = window.starAudioCtx || (window.starAudioCtx = new AudioCtx());
+      if (aCtx.state === 'suspended') aCtx.resume();
+
+      const baseFreq = 780 + Math.random() * 260;
+      [baseFreq, baseFreq * 1.5].forEach((freq, idx) => {
+        const osc = aCtx.createOscillator();
+        const gain = aCtx.createGain();
+        const startTime = aCtx.currentTime + idx * 0.045;
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, startTime);
+
+        gain.gain.setValueAtTime(0.001, startTime);
+        gain.gain.exponentialRampToValueAtTime(0.05, startTime + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0008, startTime + 0.35);
+
+        osc.connect(gain);
+        gain.connect(aCtx.destination);
+        osc.start(startTime);
+        osc.stop(startTime + 0.36);
+      });
+    } catch (e) {}
+  }
+
+
+  // Взрыв звезды на золотые и магические частицы
+  function explodeStar(star) {
+    playStarPop();
+    for (let i = 0; i < 18; i++) {
+      const angle = (Math.PI * 2 * i) / 18 + (Math.random() - 0.5) * 0.3;
+      const velocity = 1.5 + Math.random() * 3.2;
+      sparks.push({
+        x: star.x,
+        y: star.y,
+        vx: Math.cos(angle) * velocity,
+        vy: Math.sin(angle) * velocity,
+        r: 1.2 + Math.random() * 1.8,
+        color: star.color,
+        life: 1.0
+      });
+    }
+    // Прячем звезду и запускаем таймер перерождения в новом месте через 2.5 секунды
+    star.respawnTimer = 150;
+  }
+
+  // Ловим клик по пустому фону рядом со звездой (радиус попадания 24px, чтобы удобно кликать)
+  document.addEventListener('click', (e) => {
+    // Игнорируем клики по кнопкам, полям ввода, выпадающим спискам и персонажу
+    if (e.target.closest('button, input, select, label, a, #oracle-character, .card, form')) return;
+
+    const clickX = e.clientX;
+    const clickY = e.clientY;
+
+    for (let i = 0; i < stars.length; i++) {
+      const s = stars[i];
+      if (s.respawnTimer > 0) continue;
+      const dist = Math.hypot(s.x - clickX, s.y - clickY);
+      if (dist <= 24) {
+        explodeStar(s);
+        break;
+      }
+    }
+  });
+
+  // Плавная отрисовка туманностей, мерцающих звёзд и искр
+  function animate() {
+    ctx.clearRect(0, 0, width, height);
+
+    // Мягкие космические туманности на фоне
+    const g1 = ctx.createRadialGradient(width * 0.22, height * 0.28, 10, width * 0.22, height * 0.28, width * 0.38);
+    g1.addColorStop(0, 'rgba(139, 92, 246, 0.11)');
+    g1.addColorStop(1, 'rgba(139, 92, 246, 0)');
+    ctx.fillStyle = g1;
+    ctx.fillRect(0, 0, width, height);
+
+    const g2 = ctx.createRadialGradient(width * 0.78, height * 0.65, 10, width * 0.78, height * 0.65, width * 0.42);
+    g2.addColorStop(0, 'rgba(235, 215, 175, 0.08)');
+    g2.addColorStop(1, 'rgba(235, 215, 175, 0)');
+    ctx.fillStyle = g2;
+    ctx.fillRect(0, 0, width, height);
+
+    // Отрисовка звёзд
+    stars.forEach((s) => {
+      if (s.respawnTimer > 0) {
+        s.respawnTimer -= 1;
+        if (s.respawnTimer === 0) {
+          Object.assign(s, createStar(true));
+        }
+        return;
+      }
+
+      s.phase += s.speed;
+      if (s.alpha < 1) s.alpha = Math.min(1, s.alpha + 0.015);
+      const twinkle = (0.55 + 0.45 * Math.sin(s.phase)) * s.alpha;
+
+      // Ореол вокруг звезды
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r * 3.2, 0, Math.PI * 2);
+      ctx.fillStyle = s.color;
+      ctx.globalAlpha = twinkle * 0.16;
+      ctx.fill();
+
+      // Ядро звезды (с лёгким крестообразным бликом для крупных звёзд)
+      ctx.globalAlpha = twinkle;
+      ctx.fillStyle = s.color;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (s.r > 2.3) {
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(s.x - s.r * 2.8, s.y);
+        ctx.lineTo(s.x + s.r * 2.8, s.y);
+        ctx.moveTo(s.x, s.y - s.r * 2.8);
+        ctx.lineTo(s.x, s.y + s.r * 2.8);
+        ctx.stroke();
+      }
+    });
+
+    // Отрисовка искр от взрыва
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const p = sparks[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vx *= 0.96;
+      p.vy *= 0.96;
+      p.life -= 0.028;
+
+      if (p.life <= 0) {
+        sparks.splice(i, 1);
+        continue;
+      }
+
+      ctx.globalAlpha = p.life;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(animate);
+  }
+
+  animate();
 })();
 </script>
 </body>
