@@ -1547,7 +1547,14 @@ select {
   padding-right: 20px !important;
   min-width: 0 !important;
   width: 100% !important;
+}.relation-grid label,
+.relation-pills label,
+label:has(input[name="relation"]) {
+  flex: 1 1 0 !important;
+  justify-content: center !important;
+  text-align: center !important;
 }
+
 </style>
 </head>
 <body><div id="wallet-bar" style="position: fixed; top: 14px; right: 16px; z-index: 100; background: rgba(24, 19, 44, 0.85); backdrop-filter: blur(10px); border: 1px solid rgba(235, 215, 175, 0.35); padding: 6px 14px; border-radius: 20px; display: flex; align-items: center; gap: 6px; font-family: 'Inter', sans-serif; font-size: 13px; color: #ebd7af; box-shadow: 0 4px 15px rgba(0,0,0,0.4);">
@@ -1821,7 +1828,7 @@ select {
       <div class="oracle-loader__progress" aria-hidden="true">
         <div class="oracle-loader__progress-fill" id="oracle-loader-progress"></div>
       </div>
-      <p class="oracle-loader__note">Соединяю линии судьбы · 7 секунд</p>
+      <p class="oracle-loader__note">Соединяю линии судьбы </p>
     </div>
   </div>
 
@@ -2192,46 +2199,50 @@ select {
         };
       }
 
-      function createOption(value, text) {
-        const option = document.createElement("option");
-        option.value = String(value);
-        option.textContent = text;
-        return option;
-      }
+     function createOption(value, text) {
+  const option = document.createElement("option");
+  option.value = String(value);
+  option.textContent = text;
+  if (value === "") {
+    option.disabled = true;
+    option.selected = true;
+    option.hidden = true;
+  }
+  return option;
+}
 
-      function daysInMonth(month, year) {
-        if (!month || !year) return 31;
-        return new Date(Number(year), Number(month), 0).getDate();
-      }
+function daysInMonth(month, year) {
+  if (!month || !year) return 31;
+  return new Date(Number(year), Number(month), 0).getDate();
+}
 
-      function initDateSelects(suffix) {
-        const day = document.getElementById(`day${suffix}`);
-        const month = document.getElementById(`month${suffix}`);
-        const year = document.getElementById(`year${suffix}`);
-        const currentYear = new Date().getFullYear();
+function initDateSelects(suffix) {
+  const day = document.getElementById(`day${suffix}`);
+  const month = document.getElementById(`month${suffix}`);
+  const year = document.getElementById(`year${suffix}`);
 
-        day.append(createOption("", "—"));
-        for (let value = 1; value <= 31; value += 1) day.append(createOption(value, value));
+  day.append(createOption("", "—"));
+  for (let value = 1; value <= 31; value += 1) day.append(createOption(value, value));
 
-        month.append(createOption("", "Месяц"));
-        MONTHS.forEach((name, index) => month.append(createOption(index + 1, name)));
+  month.append(createOption("", "Месяц"));
+  MONTHS.forEach((name, index) => month.append(createOption(index + 1, name)));
 
-        year.append(createOption("", "Год"));
-        for (let value = currentYear; value >= 1900; value -= 1) year.append(createOption(value, value));
+  year.append(createOption("", "Год"));
+  for (let value = 2012; value >= 1900; value -= 1) year.append(createOption(value, value));
 
-        const syncDays = () => {
-          const previous = day.value;
-          const maximum = daysInMonth(month.value, year.value);
-          Array.from(day.options).forEach((option, index) => {
-            if (index > 0) option.hidden = Number(option.value) > maximum;
-          });
-          if (previous && Number(previous) <= maximum) day.value = previous;
-          if (Number(day.value) > maximum) day.value = "";
-        };
+  const syncDays = () => {
+    const previous = day.value;
+    const maximum = daysInMonth(month.value, year.value);
+    Array.from(day.options).forEach((option, index) => {
+      if (index > 0) option.hidden = Number(option.value) > maximum;
+    });
+    if (previous && Number(previous) <= maximum) day.value = previous;
+    if (Number(day.value) > maximum) day.value = "";
+  };
 
-        month.addEventListener("change", syncDays);
-        year.addEventListener("change", syncDays);
-      }
+  month.addEventListener("change", syncDays);
+  year.addEventListener("change", syncDays);
+}
 
       function readPerson(suffix) {
         return {
@@ -2812,9 +2823,7 @@ select {
 
       if (txt.includes('Дружба')) {
         topic = 'friend';
-        if (!pill.innerHTML.includes('0 💎')) {
-          pill.insertAdjacentHTML('beforeend', ' <span style="opacity:0.65;font-size:11px;margin-left:4px;">(0 💎)</span>');
-        }
+        
       } else if (txt.includes('Любовь')) {
         topic = 'love';
         if (!pill.innerHTML.includes('30 💎')) {
@@ -2986,7 +2995,8 @@ if (window.activeOracleVoice) {
   window.activeOracleVoice.currentTime = 0;
 }
 window.activeOracleVoice = new Audio(voiceFile);
-window.activeOracleVoice.volume = 0.85;
+window.activeOracleVoice.volume = (key === 'love') ? 1.0 : 0.85;
+
 window.activeOracleVoice.play().catch(() => {});
 
 
@@ -3136,7 +3146,7 @@ window.activeOracleVoice.play().catch(() => {});
     const skinBtn = target.closest('.skin-btn');
     if (skinBtn && skinBtn.dataset.skin) {
       const skin = skinBtn.dataset.skin;
-      if (SFX[skin]) SFX[skin]();
+      
       return;
     }
 
