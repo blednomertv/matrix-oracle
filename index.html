@@ -2932,13 +2932,13 @@ select {
   };
 
   // Определяем активного героя по имени на плашке или по картинке
-  function getCurrentSkinKey() {
-    const nameTxt = charNameEl ? charNameEl.textContent : '';
-    const src = oracleImg ? (oracleImg.getAttribute('src') || '') : '';
-    if (nameTxt.includes('Элис') || src.includes('friend')) return 'friend';
-    if (nameTxt.includes('Серена') || src.includes('work')) return 'work';
-    return 'love';
-  }
+ function getCurrentSkinKey() {
+  const nameTxt = charNameEl ? charNameEl.textContent.toLowerCase() : '';
+  if (nameTxt.includes('элис')) return 'friend';
+  if (nameTxt.includes('серена')) return 'work';
+  return 'love'; // Для Архонта
+}
+
 
   // Если файл _blush.png не найден — молча возвращаем обычный без поломки
   if (oracleImg) {
