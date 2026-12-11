@@ -1542,14 +1542,6 @@
   color: #fff;
   box-shadow: 0 0 10px rgba(235, 220, 200, 0.25);
 }
-/* Аккуратные отступы для месяцев без наезда на Год */
-select {
-  font-size: 13px !important;
-  padding-left: 8px !important;
-  padding-right: 20px !important;
-  background-position: right 6px center !important;
-}
-
 </style>
 </head>
 <body><div id="wallet-bar" style="position: fixed; top: 14px; right: 16px; z-index: 100; background: rgba(24, 19, 44, 0.85); backdrop-filter: blur(10px); border: 1px solid rgba(235, 215, 175, 0.35); padding: 6px 14px; border-radius: 20px; display: flex; align-items: center; gap: 6px; font-family: 'Inter', sans-serif; font-size: 13px; color: #ebd7af; box-shadow: 0 4px 15px rgba(0,0,0,0.4);">
@@ -2885,32 +2877,209 @@ select {
     initPaymentModule();
   }
 })();
-(function fixDateSelects() {
-  document.querySelectorAll('select').forEach(sel => {
-    const firstOption = sel.options[0];
-    if (!firstOption) return;
+</script>
+<!-- === ЖЕЛЕЗОБЕТОННЫЙ МОДУЛЬ АНИМАЦИЙ И СМУЩЕНИЯ === -->
+<style>
+  @keyframes oracleAliveFloat {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(-9px) rotate(0.6deg); }
+  }
 
-    const firstText = firstOption.textContent.trim();
+  @keyframes skinAppear {
+    0% { opacity: 0; transform: translateY(14px) scale(0.95); filter: brightness(1.6) blur(4px); }
+    100% { opacity: 1; transform: translateY(0px) scale(1); filter: brightness(1) blur(0px); }
+  }
 
-    // Запрещаем выбор слов «—», «День», «Месяц», «Год»
-    if (firstText === '—' || firstText === 'День' || firstText === 'Месяц' || firstText === 'Год' || firstOption.value === '') {
-      firstOption.disabled = true;
-      firstOption.hidden = true;
+  @keyframes oracleBlushShake {
+    0% { transform: scale(1) rotate(0deg); }
+    20% { transform: scale(1.03) rotate(-1.5deg) translateY(-5px); }
+    45% { transform: scale(1.03) rotate(1.5deg) translateY(-5px); }
+    70% { transform: scale(1.01) rotate(-0.8deg); }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+
+  #oracle-img {
+    animation: oracleAliveFloat 4s ease-in-out infinite !important;
+    transform-origin: bottom center;
+    will-change: transform, opacity, filter;
+  }
+
+  .skin-switching {
+    animation: skinAppear 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+  }
+
+  .oracle-blushing {
+    animation: oracleBlushShake 0.5s ease-out !important;
+    filter: drop-shadow(0 0 28px rgba(255, 118, 168, 0.8)) !important;
+  }
+
+  body.aura-friend #oracle-img { filter: drop-shadow(0 0 22px rgba(72, 187, 148, 0.4)); }
+  body.aura-love #oracle-img { filter: drop-shadow(0 0 24px rgba(232, 121, 169, 0.48)); }
+  body.aura-work #oracle-img { filter: drop-shadow(0 0 24px rgba(125, 179, 255, 0.48)); }
+
+  .magic-spark {
+    position: fixed;
+    pointer-events: none;
+    z-index: 99999;
+    font-size: 18px;
+    color: #ff9ec4;
+    text-shadow: 0 0 10px rgba(255, 130, 180, 0.9);
+    animation: sparkFly 0.9s ease-out forwards;
+  }
+
+  @keyframes sparkFly {
+    0% { opacity: 1; transform: translate(0, 0) scale(0.6); }
+    100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.35); }
+  }
+</style>
+
+<script>
+(function() {
+  document.body.classList.add('aura-friend');
+
+  const oracleImg = document.getElementById('oracle-img');
+  const charNameEl = document.getElementById('char-name');
+  let blushTimer = null;
+
+  const BLUSH_LINES = {
+    friend: [
+      'Ой! Не так неожиданно... Я аж расклад чуть не сбила! 😳✨',
+      'Эй, ну хватит меня смущать, давай лучше твои карты посмотрим! 💕'
+    ],
+    love: [
+      'Хм... Смелый жест. Осторожнее, я ведь могу прочитать твои тайные желания... 😳',
+      'Не трогай Архонта без причины... Хотя, тебе я сделаю исключение. ✨'
+    ],
+    work: [
+      'Кхм! Соблюдайте личные границы, у нас тут серьёзный анализ... 😳',
+      'Неожиданно. Вы решили проверить мою стрессоустойчивость? 💼✨'
+    ]
+  };
+
+  // Определяем активного героя по имени на плашке или по картинке
+  function getCurrentSkinKey() {
+    const nameTxt = charNameEl ? charNameEl.textContent : '';
+    const src = oracleImg ? (oracleImg.getAttribute('src') || '') : '';
+    if (nameTxt.includes('Элис') || src.includes('friend')) return 'friend';
+    if (nameTxt.includes('Серена') || src.includes('work')) return 'work';
+    return 'love';
+  }
+
+  // Если файл _blush.png не найден — молча возвращаем обычный без поломки
+  if (oracleImg) {
+    oracleImg.addEventListener('error', function() {
+      if (this.dataset.normalSrc && !this.src.endsWith(this.dataset.normalSrc)) {
+        this.src = this.dataset.normalSrc;
+      } else if (!this.src.endsWith('oracle.png')) {
+        this.src = 'oracle.png';
+      }
+    });
+  }
+
+  function spawnHearts(x, y) {
+    const symbols = ['♡', '💕', '✦', '✨'];
+    for (let i = 0; i < 9; i++) {
+      const spark = document.createElement('span');
+      spark.className = 'magic-spark';
+      spark.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+      const angle = (Math.PI * 2 * i) / 9 + (Math.random() * 0.4);
+      const dist = 45 + Math.random() * 45;
+      spark.style.left = x + 'px';
+      spark.style.top = y + 'px';
+      spark.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+      spark.style.setProperty('--dy', (Math.sin(angle) * dist - 30) + 'px');
+      document.body.appendChild(spark);
+      setTimeout(() => spark.remove(), 900);
+    }
+  }
+
+  // Главная функция запуска смущения
+  function triggerBlush(clientX, clientY) {
+    if (!oracleImg) return;
+    const key = getCurrentSkinKey();
+    const currentSrc = oracleImg.getAttribute('src') || 'oracle.png';
+
+    if (!currentSrc.includes('_blush')) {
+      oracleImg.dataset.normalSrc = currentSrc;
     }
 
-    // Оставляем годы только с 2012 до 1900
-    if (firstText === 'Год' || (sel.options[1] && /^20\d\d$/.test(sel.options[1].textContent.trim()))) {
-      sel.innerHTML = '<option value="" disabled selected hidden>Год</option>';
-      for (let y = 2012; y >= 1900; y--) {
-        const opt = document.createElement('option');
-        opt.value = y;
-        opt.textContent = y;
-        sel.appendChild(opt);
+    const normalFile = oracleImg.dataset.normalSrc || 'oracle.png';
+    const blushFile = `oracle_${key}_blush.png`;
+
+    oracleImg.src = blushFile;
+
+    oracleImg.classList.remove('skin-switching', 'oracle-blushing');
+    void oracleImg.offsetWidth;
+    oracleImg.classList.add('oracle-blushing');
+    spawnHearts(clientX, clientY);
+
+    const dialogueText = document.querySelector('.oracle-dialogue__text, #oracle-dialogue-text, [class*="dialogue"] p');
+    if (dialogueText) {
+      const lines = BLUSH_LINES[key] || BLUSH_LINES.love;
+      dialogueText.textContent = lines[Math.floor(Math.random() * lines.length)];
+    }
+
+    clearTimeout(blushTimer);
+    blushTimer = setTimeout(() => {
+      oracleImg.src = normalFile;
+      oracleImg.classList.remove('oracle-blushing');
+    }, 2200);
+  }
+
+  // Создаём невидимую кликабельную зону прямо поверх персонажа (поверх стола и всех слоёв)
+  if (oracleImg && oracleImg.parentElement) {
+    const parent = oracleImg.parentElement;
+    if (getComputedStyle(parent).position === 'static') {
+      parent.style.position = 'relative';
+    }
+    const hitbox = document.createElement('div');
+    hitbox.style.cssText = 'position:absolute; top:5%; left:15%; width:70%; height:65%; z-index:999; cursor:pointer;';
+    hitbox.title = 'Коснуться проводника';
+    hitbox.addEventListener('click', (e) => {
+      e.stopPropagation();
+      triggerBlush(e.clientX, e.clientY);
+    });
+    parent.appendChild(hitbox);
+  }
+
+  // Анимация при переключении скина и ауры
+  document.addEventListener('click', (e) => {
+    const skinBtn = e.target.closest('button, [role="button"]');
+    if (!skinBtn) return;
+    const txt = skinBtn.textContent || '';
+
+    if (txt.includes('Элис') || txt.includes('Архонт') || txt.includes('Серена')) {
+      if (oracleImg) {
+        clearTimeout(blushTimer);
+        oracleImg.classList.remove('oracle-blushing', 'skin-switching');
+        void oracleImg.offsetWidth;
+        oracleImg.classList.add('skin-switching');
+
+        const rect = oracleImg.getBoundingClientRect();
+        spawnHearts(rect.left + rect.width / 2, rect.top + rect.height * 0.45);
+
+        setTimeout(() => {
+          const srcNow = oracleImg.getAttribute('src') || 'oracle.png';
+          if (!srcNow.includes('_blush')) {
+            oracleImg.dataset.normalSrc = srcNow;
+          }
+          oracleImg.classList.remove('skin-switching');
+        }, 560);
       }
+    }
+
+    if (txt.includes('Дружба')) {
+      document.body.className = document.body.className.replace(/aura-\w+/g, '') + ' aura-friend';
+    } else if (txt.includes('Любовь')) {
+      document.body.className = document.body.className.replace(/aura-\w+/g, '') + ' aura-love';
+    } else if (txt.includes('Бизнес')) {
+      document.body.className = document.body.className.replace(/aura-\w+/g, '') + ' aura-work';
     }
   });
 })();
 </script>
+
+
 </body>
 </html>
 
