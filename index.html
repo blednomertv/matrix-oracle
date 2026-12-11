@@ -1542,6 +1542,14 @@
   color: #fff;
   box-shadow: 0 0 10px rgba(235, 220, 200, 0.25);
 }
+/* Аккуратные отступы для месяцев без наезда на Год */
+select {
+  font-size: 13px !important;
+  padding-left: 8px !important;
+  padding-right: 20px !important;
+  background-position: right 6px center !important;
+}
+
 </style>
 </head>
 <body><div id="wallet-bar" style="position: fixed; top: 14px; right: 16px; z-index: 100; background: rgba(24, 19, 44, 0.85); backdrop-filter: blur(10px); border: 1px solid rgba(235, 215, 175, 0.35); padding: 6px 14px; border-radius: 20px; display: flex; align-items: center; gap: 6px; font-family: 'Inter', sans-serif; font-size: 13px; color: #ebd7af; box-shadow: 0 4px 15px rgba(0,0,0,0.4);">
@@ -2876,6 +2884,31 @@
   } else {
     initPaymentModule();
   }
+})();
+(function fixDateSelects() {
+  document.querySelectorAll('select').forEach(sel => {
+    const firstOption = sel.options[0];
+    if (!firstOption) return;
+
+    const firstText = firstOption.textContent.trim();
+
+    // Запрещаем выбор слов «—», «День», «Месяц», «Год»
+    if (firstText === '—' || firstText === 'День' || firstText === 'Месяц' || firstText === 'Год' || firstOption.value === '') {
+      firstOption.disabled = true;
+      firstOption.hidden = true;
+    }
+
+    // Оставляем годы только с 2012 до 1900
+    if (firstText === 'Год' || (sel.options[1] && /^20\d\d$/.test(sel.options[1].textContent.trim()))) {
+      sel.innerHTML = '<option value="" disabled selected hidden>Год</option>';
+      for (let y = 2012; y >= 1900; y--) {
+        const opt = document.createElement('option');
+        opt.value = y;
+        opt.textContent = y;
+        sel.appendChild(opt);
+      }
+    }
+  });
 })();
 </script>
 </body>
