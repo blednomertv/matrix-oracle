@@ -1598,6 +1598,7 @@ body::before {
 
 
 </style>
+<script src="https://telegram.org"></script>
 </head>
 <body><div id="wallet-bar" style="position: fixed; top: 14px; right: 16px; z-index: 100; background: rgba(24, 19, 44, 0.85); backdrop-filter: blur(10px); border: 1px solid rgba(235, 215, 175, 0.35); padding: 6px 14px; border-radius: 20px; display: flex; align-items: center; gap: 6px; font-family: 'Inter', sans-serif; font-size: 13px; color: #ebd7af; box-shadow: 0 4px 15px rgba(0,0,0,0.4);">
   <span>💎</span>
@@ -2762,7 +2763,7 @@ function initDateSelects(suffix) {
             <div class="story-chart" id="story-chart"></div>
             <p class="story-verdict">Суть союза — ${escapeHTML(essence.power)}.</p>
             <div class="story-relation">${escapeHTML(relation.label)}</div>
-            <div class="story-watermark">Матрица Совместимости · бот</div>
+            <div class="story-watermark">@matrix_22arcana_bot</div>
           </div>`;
 
         const chartClone = chart.cloneNode(true);
@@ -3858,6 +3859,287 @@ document.querySelectorAll('.table-prop').forEach((btn) => {
     console.log('Клик по предмету:', propId);
   });
 });
+</script>
+<script>
+  (function initTelegramWebApp() {
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (!tg) return;
+
+    tg.ready();
+    tg.expand(); // Разворачиваем на всю высоту экрана
+    if (tg.setHeaderColor) tg.setHeaderColor('#090612');
+    if (tg.setBackgroundColor) tg.setBackgroundColor('#090612');
+
+    // Подставляем имя пользователя из Telegram в поле "Ты"
+    const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
+    const name1Input = document.getElementById('name1');
+    if (user && user.first_name && name1Input && !name1Input.value) {
+      name1Input.value = user.first_name;
+      name1Input.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+
+    // Лёгкая вибрация (HapticFeedback) при кликах на персонажа, предметы на столе и кнопки
+    document.addEventListener('click', (e) => {
+      if (!tg.HapticFeedback) return;
+      if (e.target.closest('#oracle-character, .table-prop, .skin-btn, .eren-unlock-card')) {
+        tg.HapticFeedback.impactOccurred('light');
+      } else if (e.target.closest('.submit-button')) {
+        tg.HapticFeedback.impactOccurred('medium');
+      }
+    });
+  })();
+</script>
+<!-- === МОДУЛЬ ПРИВЯЗКИ К TELEGRAM ID И ОПЛАТЫ TELEGRAM STARS === -->
+<style>
+  .stars-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: rgba(6, 4, 14, 0.82);
+    backdrop-filter: blur(12px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+  .stars-modal-backdrop.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .stars-modal {
+    width: 100%;
+    max-width: 380px;
+    background: linear-gradient(160deg, rgba(28, 20, 52, 0.96), rgba(12, 8, 26, 0.98));
+    border: 1px solid rgba(235, 215, 175, 0.35);
+    border-radius: 22px;
+    padding: 22px 20px;
+    color: #f6efff;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75), inset 0 0 24px rgba(226, 184, 87, 0.08);
+    font-family: 'Inter', sans-serif;
+  }
+  .stars-modal__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .stars-modal__title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #f4d98e;
+    margin: 0;
+  }
+  .stars-modal__close {
+    background: rgba(255, 255, 255, 0.08);
+    border: none;
+    color: #ebd7af;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  .stars-modal__sub {
+    font-size: 12px;
+    color: rgba(235, 215, 175, 0.75);
+    margin: 0 0 16px;
+    line-height: 1.45;
+  }
+  .stars-pack {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 15px;
+    margin-bottom: 10px;
+    border-radius: 14px;
+    border: 1px solid rgba(235, 215, 175, 0.25);
+    background: rgba(255, 255, 255, 0.04);
+    color: #fff;
+    cursor: pointer;
+    transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+  }
+  .stars-pack:hover {
+    transform: translateY(-1px);
+    border-color: #f4d98e;
+    background: rgba(226, 184, 87, 0.12);
+  }
+  .stars-pack--featured {
+    border-color: rgba(255, 118, 168, 0.55);
+    background: linear-gradient(135deg, rgba(84, 24, 62, 0.55), rgba(30, 16, 48, 0.75));
+  }
+  .stars-pack__info {
+    text-align: left;
+  }
+  .stars-pack__amount {
+    font-size: 15px;
+    font-weight: 700;
+    color: #f4d98e;
+    display: block;
+  }
+  .stars-pack__desc {
+    font-size: 11px;
+    color: rgba(246, 239, 255, 0.72);
+  }
+  .stars-pack__price {
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #f4d98e, #d4a64a);
+    color: #140c24;
+    font-weight: 800;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+</style>
+
+<div id="stars-shop-backdrop" class="stars-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="stars-shop-title">
+  <div class="stars-modal">
+    <div class="stars-modal__header">
+      <h3 id="stars-shop-title" class="stars-modal__title">✨ Пополнение кристаллов</h3>
+      <button type="button" class="stars-modal__close" onclick="window.closeStarsShop()">✕</button>
+    </div>
+    <p class="stars-modal__sub" id="stars-user-badge">Баланс привязан к вашему аккаунту Telegram. Выберите набор:</p>
+
+    <button type="button" class="stars-pack" onclick="window.buyCrystalsPack('pack_60')">
+      <span class="stars-pack__info">
+        <span class="stars-pack__amount">60 💎</span>
+        <span class="stars-pack__desc">Хватит на 2 платных расклада</span>
+
+      </span>
+      <span class="stars-pack__price">120 ⭐</span>
+    </button>
+
+    <button type="button" class="stars-pack" onclick="window.buyCrystalsPack('pack_150')">
+      <span class="stars-pack__info">
+        <span class="stars-pack__amount">150 💎</span>
+        <span class="stars-pack__desc">1 расклад «Интим» с Эреном</span>
+      </span>
+      <span class="stars-pack__price">300 ⭐</span>
+    </button>
+
+    <button type="button" class="stars-pack stars-pack--featured" onclick="window.buyCrystalsPack('pack_450')">
+      <span class="stars-pack__info">
+        <span class="stars-pack__amount">450 💎 · Выгодно</span>
+        <span class="stars-pack__desc">3 расклада «Интим» → разблокирует Эрена 🔥</span>
+      </span>
+      <span class="stars-pack__price">900 ⭐</span>
+    </button>
+  </div>
+</div>
+
+<script>
+(function() {
+  const WORKER_URL = "https://" + "matrix-oracle-bot.yatipoutka.workers.dev";
+  const tg = window.Telegram && window.Telegram.WebApp;
+  const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+  const tgUserId = tgUser ? String(tgUser.id) : null;
+
+  const storageKey = tgUserId ? `userCrystals_${tgUserId}` : "userCrystals";
+
+  if (tgUserId) {
+    const badge = document.getElementById("stars-user-badge");
+    if (badge) {
+      badge.textContent = `Аккаунт привязан: ${tgUser.first_name || "Telegram"} (ID: ${tgUserId}). Выберите набор:`;
+    }
+  }
+
+  async function syncToCloud(amount) {
+    if (!tgUserId) return;
+    await fetch(`${WORKER_URL}/api/sync`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ user_id: tgUserId, crystals: amount })
+    }).catch(() => {});
+  }
+
+  async function loadBalanceFromCloud() {
+    if (!tgUserId) return;
+    try {
+      const localSaved = parseInt(localStorage.getItem("userCrystals") || "0", 10);
+      const res = await fetch(`${WORKER_URL}/api/user?user_id=${tgUserId}`);
+      const data = await res.json();
+      if (typeof data.crystals === "number") {
+        const finalBalance = Math.max(data.crystals, localSaved);
+        window.userCrystals = finalBalance;
+        localStorage.setItem(storageKey, String(finalBalance));
+        localStorage.setItem("userCrystals", String(finalBalance));
+        const balEl = document.getElementById("crystal-balance");
+        if (balEl) balEl.textContent = finalBalance;
+        if (finalBalance > data.crystals) {
+          await syncToCloud(finalBalance);
+        }
+      }
+    } catch (e) {
+      console.warn("Не удалось синхронизировать баланс с облаком:", e);
+    }
+  }
+
+  const origUpdateWalletUI = window.updateWalletUI;
+  window.updateWalletUI = function() {
+    if (typeof origUpdateWalletUI === "function") origUpdateWalletUI();
+    localStorage.setItem(storageKey, String(window.userCrystals));
+    syncToCloud(window.userCrystals);
+  };
+
+  window.openStarsShop = function() {
+    const modal = document.getElementById("stars-shop-backdrop");
+    if (modal) modal.classList.add("is-open");
+  };
+
+  window.closeStarsShop = function() {
+    const modal = document.getElementById("stars-shop-backdrop");
+    if (modal) modal.classList.remove("is-open");
+  };
+
+  window.addTestCrystals = window.addTestCredits = function() {
+    window.openStarsShop();
+  };
+
+  window.buyCrystalsPack = async function(packId) {
+    if (!tg || !tgUserId) {
+      alert("Оплата Telegram Stars доступна только при открытии приложения внутри Telegram (@matrix_22arcana_bot).");
+      return;
+    }
+
+    try {
+      const res = await fetch(`${WORKER_URL}/api/invoice`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ user_id: tgUserId, pack_id: packId })
+      });
+      const data = await res.json();
+      if (!data.invoice_link) {
+        alert("Не удалось создать счёт. Попробуйте ещё раз.");
+        return;
+      }
+
+      window.closeStarsShop();
+
+      tg.openInvoice(data.invoice_link, async (status) => {
+        if (status === "paid") {
+          await loadBalanceFromCloud();
+          if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+          alert("💎 Кристаллы успешно начислены на ваш баланс!");
+        }
+      });
+    } catch (err) {
+      alert("Ошибка соединения с сервером оплаты.");
+    }
+  };
+
+  loadBalanceFromCloud();
+  const formEl = document.getElementById("compatibility-form");
+  if (formEl) {
+    formEl.addEventListener("submit", () => {
+      setTimeout(() => {
+        syncToCloud(window.userCrystals);
+      }, 600);
+    });
+  }
+})();
 </script>
 </body>
 </html>
