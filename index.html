@@ -4598,7 +4598,8 @@ async function sendAiQuestion() {
 
   try {
     // Берём URL вашего воркера из переменной в коде (WORKER_URL или MY_WORKER_URL)
-    const workerEndpoint = (typeof WORKER_URL !== "undefined" ? WORKER_URL : MY_WORKER_URL);
+   const workerEndpoint = "matrix-oracle-bot.yatipoutka.workers.dev";
+
     const res = await fetch(`${workerEndpoint}/api/ask`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -4631,7 +4632,8 @@ async function sendAiQuestion() {
 
     window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred('success');
   } catch (err) {
-    typingBubble.textContent = '⚠️ Ошибка соединения с сервером. Кристаллы не списаны.';
+        typingBubble.textContent = '⚠️ Ошибка: ' + (err && err.message ? err.message : String(err));
+
   } finally {
     input.disabled = false;
     if (sendBtn) sendBtn.disabled = false;
