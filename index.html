@@ -4598,7 +4598,7 @@ async function sendAiQuestion() {
 
   try {
     // Берём URL вашего воркера из переменной в коде (WORKER_URL или MY_WORKER_URL)
-   const workerEndpoint = "matrix-oracle-bot.yatipoutka.workers.dev";
+   const workerEndpoint = "https://matrix-oracle-bot.yatipoutka.workers.dev";
 
     const res = await fetch(`${workerEndpoint}/api/ask`, {
       method: "POST",
