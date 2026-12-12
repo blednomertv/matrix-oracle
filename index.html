@@ -2962,10 +2962,14 @@ function initDateSelects(suffix) {
     const nameEl = document.getElementById('char-name');
     const loaderTitle = document.getElementById('oracle-loader-title');
 
-    if (isIntimSelected) {
-      const erenSkin = SKINS.eren;
-      document.body.classList.remove('aura-friend', 'aura-love', 'aura-work', 'aura-intim');
-      document.body.classList.add(erenSkin.aura);
+      if (isIntimSelected) {
+    const erenSkin = SKINS.eren;
+    document.getElementById('oracle-character')?.classList.toggle('is-locked', !erenUnlocked);
+    document.body.classList.remove('aura-friend', 'aura-love', 'aura-work', 'aura-intim');
+    document.body.classList.add(erenSkin.aura);
+
+
+   
       if (loaderTitle) loaderTitle.textContent = erenSkin.name;
 
       if (imgEl) {
@@ -3000,7 +3004,8 @@ function initDateSelects(suffix) {
     currentSkin = skinKey;
     localStorage.setItem('userSkin', skinKey);
 
-    const skin = SKINS[skinKey];
+    const skin = SKINS[skinKey];document.getElementById('oracle-character')?.classList.remove('is-locked');
+
     const imgEl = document.getElementById('oracle-img');
     const nameEl = document.getElementById('char-name');
     const loaderTitle = document.getElementById('oracle-loader-title');
@@ -4271,6 +4276,41 @@ document.querySelectorAll('.table-prop').forEach((btn) => {
 
 
 
+/* Состояние заблокированного персонажа (серый силуэт в тени) */
+.oracle-character.is-locked img,
+#oracle-avatar.is-locked img {
+  filter: grayscale(100%) brightness(0.42) contrast(1.15) !important;
+  transition: filter 0.35s ease !important;
+}
+
+.oracle-character.is-locked,
+#oracle-avatar.is-locked {
+  pointer-events: none;
+}
+
+/* Золотой замок поверх заблокированного Эрена */
+.oracle-character.is-locked::after,
+#oracle-avatar.is-locked::after {
+  content: "🔒";
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  transform: translate(-50%, -50%);
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  background: rgba(14, 10, 28, 0.82);
+  border: 1px solid rgba(244, 217, 142, 0.55);
+  border-radius: 50%;
+  box-shadow: 0 0 28px rgba(0, 0, 0, 0.9), 0 0 18px rgba(244, 217, 142, 0.25);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 12;
+  pointer-events: none;
+}
 </style>
 
 <div id="stars-shop-backdrop" class="stars-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="stars-shop-title">
