@@ -4619,7 +4619,8 @@ async function sendAiQuestion() {
     }
 
     if (!res.ok || !data.ok) {
-      typingBubble.textContent = '⚠️ Связь с астралом прервалась. Кристаллы не списаны — попробуйте ещё раз.';
+      typingBubble.textContent = '⚠️ Сервер: ' + (data.error || ('HTTP ' + res.status));
+
       return;
     }
 
