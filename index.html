@@ -4466,10 +4466,13 @@ function toggleOracleChat(forceState) {
 
 
 const AI_QUESTION_COST = 75;
+// ▼ ВСТАВЬТЕ СЮДА СВОЮ ССЫЛКУ ВМЕСТО ЭТОЙ ▼
+const MY_WORKER_URL = "https://matrix-oracle-bot.yatipoutka.workers.dev	";
 
-function sendAiQuestion() {
+async function sendAiQuestion() {
   const input = document.getElementById('aiQuestionInput');
   const messagesBox = document.getElementById('aiChatMessages');
+  const sendBtn = document.querySelector('.ai-send-btn');
   const question = input.value.trim();
 
   if (!question) {
@@ -4477,45 +4480,71 @@ function sendAiQuestion() {
     return;
   }
 
-  // 1. Проверяем текущий баланс кристаллов
-  const currentBalance = Number(window.userCrystals || 0);
-
+  const currentBalance = Number(window.userCrystals  0);
   if (currentBalance < AI_QUESTION_COST) {
     window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred('error');
-    if (typeof window.openStarsShop === 'function') {
-      window.openStarsShop();
-    }
+    if (typeof window.openStarsShop === 'function') window.openStarsShop();
     return;
-  }
-
-  // 2. Списываем 75 кристаллов, обновляем счётчик на экране и синхронизируем с Cloudflare KV
-  window.userCrystals = currentBalance - AI_QUESTION_COST;
-  localStorage.setItem('userCrystals', String(window.userCrystals));
-  if (typeof window.updateWalletUI === 'function') {
-    window.updateWalletUI();
   }
 
   window.Telegram?.WebApp?.HapticFeedback?.impactOccurred('medium');
 
-  // 3. Добавляем сообщение пользователя в окно чата
+  // Добавляем сообщение пользователя
   const userBubble = document.createElement('div');
   userBubble.className = 'ai-msg ai-msg-user';
   userBubble.textContent = question;
   messagesBox.appendChild(userBubble);
 
   input.value = '';
+  sendBtn.disabled = true;
+  sendBtn.textContent = 'Оракул всматривается в арканы...';
+
+  const loadingBubble = document.createElement('div');
+  loadingBubble.className = 'ai-msg ai-msg-bot';
+  loadingBubble.textContent = '✨ Карты раскрываются...';
+  messagesBox.appendChild(loadingBubble);
   messagesBox.scrollTop = messagesBox.scrollHeight;
 
-  // 4. Заглушка ответа (сюда подключим реальную нейросеть через Cloudflare Worker)
-  setTimeout(() => {
-    const botBubble = document.createElement('div');
-    botBubble.className = 'ai-msg ai-msg-bot';
-    botBubble.textContent = '✨ Связь с астралом установлена (списано 75 💎)... Скоро здесь появится ответ нейросети.';
-    messagesBox.appendChild(botBubble);
-    messagesBox.scrollTop = messagesBox.scrollHeight;
-  }, 500);
-}
+  try {
+    const tgUser = window.Telegram?.WebApp?.initDataUnsafe?.user;
+    const userId = tgUser?.id  localStorage.getItem('tgUserId')  'guest';
+    const activeSkin = window.currentSkin  localStorage.getItem('selectedSkin')  'archon';
 
+    const res = await fetch(`${MY_WORKER_URL}/api/ask`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ user_id: userId, question, skin: activeSkin })
+    });
+
+    const data = await res.json();
+
+    if (!res.ok  data.error === 'not_enough_crystals') {
+      loadingBubble.remove();
+      if (typeof window.openStarsShop === 'function') window.openStarsShop();
+      return;
+    }
+
+    // Обновляем баланс на экране из ответа сервера
+    window.userCrystals = Number(data.crystals);
+    localStorage.setItem('userCrystals', String(window.userCrystals));
+    if (typeof window.updateWalletUI === 'function') window.updateWalletUI();
+
+    // Выводим ответ нейросети в чат и в диалоговое окно персонажа
+    loadingBubble.textContent = data.answer;
+    messagesBox.scrollTop = messagesBox.scrollHeight;
+
+    const dialogueText = document.querySelector('.oracle-dialogue__text, #oracle-text');
+    if (dialogueText) dialogueText.textContent = data.answer;
+
+    window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred('success');
+
+  } catch (e) {
+    loadingBubble.textContent = '⚠️ Связь с астралом прервалась. Кристаллы не списаны, попробуй ещё раз.';
+  } finally {
+    sendBtn.disabled = false;
+    sendBtn.textContent = 'Задать вопрос · 75 💎 →';
+  }
+}
 // Переключение активной подсветки кнопок на столе
 function setActiveTableProp(propId) {
   document.querySelectorAll('.table-prop').forEach(btn => {
