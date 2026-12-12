@@ -4311,18 +4311,37 @@ document.querySelectorAll('.table-prop').forEach((btn) => {
   async function loadBalanceFromCloud() {
     if (!tgUserId) return;
     try {
-      const localSaved = parseInt(localStorage.getItem("userCrystals") || "0", 10);
-      const res = await fetch(`${WORKER_URL}/api/user?user_id=${tgUserId}`);
+            const res = await fetch(`${WORKER_URL}/api/user?user_id=${tgUserId}`, { cache: "no-store" });
       const data = await res.json();
       if (typeof data.crystals === "number") {
-        const finalBalance = Math.max(data.crystals, localSaved);
-        window.userCrystals = finalBalance;
-        localStorage.setItem(storageKey, String(finalBalance));
-        localStorage.setItem("userCrystals", String(finalBalance));
+        // 1. Источник истины — только сервер (Telegram ID), старый кэш устройства не перезаписывает облако
+        window.userCrystals = data.crystals;
+        localStorage.setItem(storageKey, String(data.crystals));
+        localStorage.setItem("userCrystals", String(data.crystals));
         const balEl = document.getElementById("crystal-balance");
-        if (balEl) balEl.textContent = finalBalance;
-        if (finalBalance > data.crystals) {
-          await syncToCloud(finalBalance);
+        if (balEl) balEl.textContent = data.crystals;
+
+        // 2. Синхронизируем прогресс Эрена и выбранного проводника между телефоном и ПК
+        let needReload = false;
+        const localIntim = parseInt(localStorage.getItem("matrix_intim_count") || "0", 10);
+        if (typeof data.intimCount === "number" && data.intimCount > localIntim) {
+          localStorage.setItem("matrix_intim_count", String(data.intimCount));
+          needReload = true;
+        }
+        if (data.erenUnlocked && localStorage.getItem("matrix_eren_unlocked") !== "true") {
+          localStorage.setItem("matrix_eren_unlocked", "true");
+          needReload = true;
+        }
+        if (data.selectedSkin && localStorage.getItem("matrix_selected_skin") !== data.selectedSkin) {
+          localStorage.setItem("matrix_selected_skin", data.selectedSkin);
+          needReload = true;
+        }
+
+        // Если на другом устройстве уже открыт Эрен или выбран другой скин — обновляем интерфейс
+        if (needReload && !sessionStorage.getItem("cloud_synced_once")) {
+          sessionStorage.setItem("cloud_synced_once", "1");
+          location.reload();
+          return;
         }
       }
     } catch (e) {
@@ -4330,11 +4349,32 @@ document.querySelectorAll('.table-prop').forEach((btn) => {
     }
   }
 
+  // Вспомогательная отправка полного профиля (баланс + прогресс Эрена + скин)
+  async function syncFullProfile() {
+    if (!tgUserId) return;
+    try {
+      await fetch(`${WORKER_URL}/api/sync`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          user_id: tgUserId,
+          crystals: Number(window.userCrystals || 0),
+          intimCount: parseInt(localStorage.getItem("matrix_intim_count") || "0", 10),
+          erenUnlocked: localStorage.getItem("matrix_eren_unlocked") === "true",
+          selectedSkin: localStorage.getItem("matrix_selected_skin") || ""
+        })
+      });
+    } catch (e) {
+      console.warn("Ошибка отправки профиля:", e);
+    }
+  }
+
   const origUpdateWalletUI = window.updateWalletUI;
   window.updateWalletUI = function() {
     if (typeof origUpdateWalletUI === "function") origUpdateWalletUI();
     localStorage.setItem(storageKey, String(window.userCrystals));
-    syncToCloud(window.userCrystals);
+    localStorage.setItem("userCrystals", String(window.userCrystals));
+    syncFullProfile();
   };
 
   window.openStarsShop = function() {
@@ -4384,15 +4424,27 @@ document.querySelectorAll('.table-prop').forEach((btn) => {
   };
 
   loadBalanceFromCloud();
+
+  // Автообновление баланса при переключении между телефоном и ПК
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") loadBalanceFromCloud();
+  });
+  window.addEventListener("focus", () => loadBalanceFromCloud());
+
+  // Сохраняем прогресс после расклада и при переключении скинов
   const formEl = document.getElementById("compatibility-form");
   if (formEl) {
     formEl.addEventListener("submit", () => {
-      setTimeout(() => {
-        syncToCloud(window.userCrystals);
-      }, 600);
+      setTimeout(syncFullProfile, 700);
     });
   }
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("[data-skin], #eren-skin-card")) {
+      setTimeout(syncFullProfile, 300);
+    }
+  });
 })();
+
 function toggleOracleChat(forceState) {
   const panelMatrix = document.getElementById('panelMatrix');
   const panelChat = document.getElementById('panelChat');
