@@ -1687,7 +1687,11 @@ body::before {
   <button type="button" class="skin-btn active" data-skin="alice" onclick="window.selectSkin('alice')">🔮 Элис</button>
   <button type="button" class="skin-btn" data-skin="archon" onclick="window.selectSkin('archon')">✨ Архонт</button>
   <button type="button" class="skin-btn" data-skin="serena" onclick="window.selectSkin('serena')">♟️ Серена</button>
-</div>
+</div><button type="button" id="eren-skin-card" class="eren-unlock-card" data-skin="eren" onclick="window.handleErenClick()">
+  <span id="eren-card-title">🔒 Эрен · Повелитель страсти</span>
+  <span id="eren-card-badge" class="eren-unlock-card__badge">Интим: 0/3</span>
+</button>
+
 
             <p class="oracle-dialogue__text" id="oracle-dialogue-text" aria-hidden="true">Звёзды сегодня слишком шумные... Назови два имени, и я посмотрю, пересекаются ли ваши орбиты.</p>
             <span class="oracle-dialogue__hint">Нажми на персонажа · далее</span>
@@ -1769,6 +1773,12 @@ body::before {
               <input type="radio" name="relation" id="relation-business" value="business">
               <label for="relation-business">Бизнес / Босс 💼</label>
             </div>
+            <div class="relation-chip">
+              <input type="radio" name="relation" id="relation-intim" value="intim">
+                            <label for="relation-intim">Интим 🔥 <span style="color:#ebd7af;font-size:11px;margin-left:4px;">· 150 💎</span></label>
+
+            </div>
+
           </div>
         </fieldset>
 
@@ -1957,7 +1967,21 @@ body::before {
           conflict: "В работе не переносите личные интерпретации на профессиональные решения. Фиксируйте критерии, сроки и зону ответственности каждого.",
           money: "Для дела особенно важны прозрачная отчётность, письменные договорённости и заранее определённый порядок распределения результата.",
           karmic: "Деловая задача союза — соединить результат с этичным взаимодействием, чтобы успех не достигался ценой доверия."
+        },        business: {
+          label: "Бизнес / Босс",
+          verdict: "В деловом формате этот союз усиливается ясной целью, измеримыми договорённостями и уважением к разным ролям и компетенциям.",
+          conflict: "В работе не переносите личные интерпретации на профессиональные решения. Фиксируйте критерии, сроки и зону ответственности каждого.",
+          money: "Для дела особенно важны прозрачная отчётность, письменные договорённости и заранее определённый порядок распределения результата.",
+          karmic: "Деловая задача союза — соединить результат с этичным взаимодействием, чтобы успех не достигался ценой доверия."
+        },
+        intim: {
+          label: "Интим",
+          verdict: "В интимной близости этот союз строится на сильной химии, доверии к телу и смелости открыто говорить о своих желаниях без стыда и масок.",
+          conflict: "В чувственной сфере напряжение возникает из-за недосказанных фантазий или страха быть отвергнутым. Честный шёпот после близости снимает любые барьеры.",
+          money: "Ваш общий чувственный ресурс — умение создавать атмосферу, в которой оба чувствуют себя желанными, расслабленными и защищёнными.",
+          karmic: "Задача этого союза — соединить страсть с глубокой эмоциональной открытостью, превратив влечение в источник силы для обоих."
         }
+
       };
 
       const MONTHS = [
@@ -2005,7 +2029,9 @@ body::before {
       const ORACLE_RELATION_LINES = {
         love: "Сердце — самый непредсказуемый аркан. Посмотрим, это дар небес или кармический урок.",
         friendship: "Настоящий союзник ценнее золота. Сейчас проверим, прикроет ли он тебе спину.",
-        business: "Деньги любят холодный расчёт и верных партнёров. Узнаем, где скрыт ваш общий куш."
+        business: "Деньги любят холодный расчёт и верных партнёров. Узнаем, где скрыт ваш общий куш.",
+        intim: "Огонь, притяжение и тайные желания... Сейчас посмотрим, насколько сильно вспыхнет искра между вами."
+
       };
 
       const oracleState = {
@@ -2630,27 +2656,32 @@ function initDateSelects(suffix) {
 
         // Блокируем повторный submit до завершения расчёта
         oracleState.isCasting = true;
+     const relationThemes = {
+       friendship: "friend",
+       love: "love",
+       business: "work",
+       intim: "intim"
+     };
+     currentTheme = relationThemes[form.elements.relation.value] || "friend";
+     const price = THEMES[currentTheme].price;
 
-        const relationThemes = {
-          friendship: "friend",
-          love: "love",
-          business: "work"
-        };
-        currentTheme = relationThemes[form.elements.relation.value] || "friend";
-        const price = THEMES[currentTheme].price;
+     if (userCrystals < price) {
+       oracleState.isCasting = false;
+       showToast(`Недостаточно кристаллов: нужно ${price} 💎, у вас ${userCrystals} 💎.`);
+       return;
+     }
 
-        if (userCrystals < price) {
-          oracleState.isCasting = false;
-          showToast(`Недостаточно кристаллов: нужно ${price} 💎, у вас ${userCrystals} 💎.`);
-          return;
-        }
+     if (price > 0) {
+       userCrystals -= price;
+       localStorage.setItem("userCrystals", String(userCrystals));
+       const balanceElement = document.getElementById("crystal-balance");
+       if (balanceElement) balanceElement.textContent = userCrystals;
+     }
 
-        if (price > 0) {
-          userCrystals -= price;
-          localStorage.setItem("userCrystals", String(userCrystals));
-          const balanceElement = document.getElementById("crystal-balance");
-          if (balanceElement) balanceElement.textContent = userCrystals;
-        }
+     if (currentTheme === "intim" && typeof window.registerIntimUsage === "function") {
+       window.registerIntimUsage();
+     }
+
 
         const firstMatrix = calculatePerson(firstPerson.date);
         const secondMatrix = calculatePerson(secondPerson.date);
@@ -2808,19 +2839,29 @@ function initDateSelects(suffix) {
   window.userCrystals = parseInt(localStorage.getItem('userCrystals') ?? '50', 10);
   window.currentTheme = 'friend';
   let currentSkin = localStorage.getItem('userSkin') || 'alice';
+  let intimCount = parseInt(localStorage.getItem('intimUsageCount') || '0', 10);
+  let erenUnlocked = localStorage.getItem('erenUnlocked') === 'true' || intimCount >= 3;
 
-  // Темы отвечают ТОЛЬКО за цену расклада
+  // Если выбран Эрен, но он ещё не разблокирован — откатываем на Элис
+  if (currentSkin === 'eren' && !erenUnlocked) {
+    currentSkin = 'alice';
+    localStorage.setItem('userSkin', 'alice');
+  }
+
+  // Темы отвечают за цену расклада
   window.THEMES = {
     friend: { price: 0 },
     love:   { price: 30 },
-    work:   { price: 30 }
+    work:   { price: 30 },
+    intim:  { price: 150 }
   };
 
-  // Скины отвечают ТОЛЬКО за внешность и имя (бесплатно)
+  // Скины персонажей
   const SKINS = {
-    alice:  { name: 'Элис · Подруга-таролог', image: 'oracle_love.png' },
-    archon: { name: 'Архонт Судеб',           image: 'oracle_friend.png' },
-    serena: { name: 'Серена · Ментор',        image: 'oracle_work.png' }
+    alice:  { name: 'Элис · Подруга-таролог', image: 'oracle_love.png',   aura: 'aura-friend' },
+    archon: { name: 'Архонт Судеб',           image: 'oracle_friend.png', aura: 'aura-love' },
+    serena: { name: 'Серена · Ментор',        image: 'oracle_work.png',   aura: 'aura-work' },
+    eren:   { name: 'Эрен · Повелитель страсти', image: 'oracle_intim.png', aura: 'aura-intim' }
   };
 
   function updateWalletUI() {
@@ -2830,25 +2871,121 @@ function initDateSelects(suffix) {
   }
   window.updateWalletUI = updateWalletUI;
 
-  window.addTestCredits = window.addTestCrystals = function() {
-    userCrystals += 50;
-    updateWalletUI();
-    alert('Баланс пополнен на +50 💎 (тестовый режим)');
+  function updateErenCardUI() {
+    const card = document.getElementById('eren-skin-card');
+    const titleEl = document.getElementById('eren-card-title');
+    const badgeEl = document.getElementById('eren-card-badge');
+    if (!card || !titleEl || !badgeEl) return;
+
+    if (erenUnlocked) {
+      card.classList.add('is-unlocked');
+      card.classList.toggle('active', currentSkin === 'eren');
+      titleEl.textContent = '🔥 Эрен · Повелитель страсти';
+      badgeEl.textContent = currentSkin === 'eren' ? 'Активен' : 'Открыт';
+    } else {
+      card.classList.remove('is-unlocked', 'active');
+      titleEl.textContent = '🔒 Эрен · Повелитель страсти';
+      badgeEl.textContent = `Интим: ${Math.min(intimCount, 3)}/3`;
+    }
+  }
+  window.updateErenCardUI = updateErenCardUI;
+
+  // Учёт использования режима "Интим" (3 раза по 150 = 450 кристаллов)
+  window.registerIntimUsage = function() {
+    if (erenUnlocked) return;
+    intimCount += 1;
+    localStorage.setItem('intimUsageCount', String(intimCount));
+
+    if (intimCount >= 3) {
+      erenUnlocked = true;
+      localStorage.setItem('erenUnlocked', 'true');
+      updateErenCardUI();
+      setTimeout(() => {
+        window.selectSkin('eren');
+        alert('🔥 Поздравляем! Вы совершили 3 расклада «Интим» и разблокировали нового проводника — Эрена!');
+      }, 400);
+    } else {
+      updateErenCardUI();
+    }
   };
 
-  // 1. Переключение бесплатного скина персонажа
+  // Клик по отдельной плашке Эрена
+  window.handleErenClick = function() {
+    if (erenUnlocked) {
+      window.selectSkin('eren');
+      return;
+    }
+    const left = Math.max(0, 3 - intimCount);
+    const dialogueEl = document.getElementById('oracle-dialogue-text');
+    if (dialogueEl) {
+      dialogueEl.textContent = `Эрен присматривается к тебе из тени... Сделай ещё ${left} расклад(а) в режиме «Интим» (150 💎), чтобы открыть его.`;
+    }
+  };
+
+  window.addTestCredits = window.addTestCrystals = function() {
+    userCrystals += 150;
+    updateWalletUI();
+    alert('Баланс пополнен на +150 💎 (тестовый режим)');
+  };
+
+  // Временный показ спрайта Эрена при выборе темы "Интим"
+  window.previewErenInIntim = function(isIntimSelected) {
+    const imgEl = document.getElementById('oracle-img');
+    const nameEl = document.getElementById('char-name');
+    const loaderTitle = document.getElementById('oracle-loader-title');
+
+    if (isIntimSelected) {
+      const erenSkin = SKINS.eren;
+      document.body.classList.remove('aura-friend', 'aura-love', 'aura-work', 'aura-intim');
+      document.body.classList.add(erenSkin.aura);
+      if (loaderTitle) loaderTitle.textContent = erenSkin.name;
+
+      if (imgEl) {
+        imgEl.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+        imgEl.style.opacity = '0';
+        imgEl.style.transform = 'scale(0.96)';
+        setTimeout(() => {
+          if (nameEl) nameEl.textContent = erenSkin.name;
+          imgEl.dataset.normalSrc = erenSkin.image;
+          imgEl.onerror = () => { imgEl.src = 'oracle.png'; };
+          imgEl.src = erenSkin.image;
+          imgEl.style.opacity = '1';
+          imgEl.style.transform = 'scale(1)';
+        }, 200);
+      } else if (nameEl) {
+        nameEl.textContent = erenSkin.name;
+      }
+    } else {
+      // Возвращаем сохранённый бесплатный/открытый скин
+      window.selectSkin(currentSkin);
+    }
+  };
+
+  // Переключение скина персонажа
   window.selectSkin = function(skinKey) {
     if (!SKINS[skinKey]) return;
+    if (skinKey === 'eren' && !erenUnlocked) {
+      window.handleErenClick();
+      return;
+    }
+
     currentSkin = skinKey;
     localStorage.setItem('userSkin', skinKey);
 
     const skin = SKINS[skinKey];
     const imgEl = document.getElementById('oracle-img');
     const nameEl = document.getElementById('char-name');
+    const loaderTitle = document.getElementById('oracle-loader-title');
+
+    document.body.classList.remove('aura-friend', 'aura-love', 'aura-work', 'aura-intim');
+    document.body.classList.add(skin.aura);
 
     document.querySelectorAll('.skin-btn').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.skin === skinKey);
     });
+    updateErenCardUI();
+
+    if (loaderTitle) loaderTitle.textContent = skin.name;
 
     if (imgEl) {
       imgEl.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
@@ -2857,6 +2994,7 @@ function initDateSelects(suffix) {
 
       setTimeout(() => {
         if (nameEl) nameEl.textContent = skin.name;
+        imgEl.dataset.normalSrc = skin.image;
         imgEl.onerror = () => { imgEl.src = 'oracle.png'; };
         imgEl.src = skin.image;
         imgEl.style.opacity = '1';
@@ -2867,10 +3005,15 @@ function initDateSelects(suffix) {
     }
   };
 
-  // 2. Переключение темы расклада
-  window.switchCharacter = function(type) {
+  // Переключение темы расклада
+   window.switchCharacter = function(type) {
     currentTheme = type;
     const theme = THEMES[currentTheme] || THEMES.friend;
+
+    // Если выбрана тема "Интим" — показываем спрайт Эрена, иначе возвращаем выбранный скин
+    if (typeof window.previewErenInIntim === 'function') {
+      window.previewErenInIntim(type === 'intim');
+    }
 
     const calcBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Рассчитать матрицу'));
     if (calcBtn) {
@@ -2880,8 +3023,8 @@ function initDateSelects(suffix) {
     }
   };
 
-  // 3. Восстанавливаем баланс и выбранного персонажа
   updateWalletUI();
+  updateErenCardUI();
   window.selectSkin(currentSkin);
 })();
 </script>
@@ -2891,12 +3034,13 @@ function initDateSelects(suffix) {
   let selectedTopic = 'friend';
 
   function updateCalcButtonText() {
-    const calcBtn = Array.from(document.querySelectorAll('button')).find(b => 
+    const calcBtn = Array.from(document.querySelectorAll('button')).find(b =>
       b.textContent.includes('Рассчитать матрицу')
     );
     if (!calcBtn) return;
 
-    const price = (selectedTopic === 'friend') ? 0 : 30;
+    const prices = { friend: 0, love: 30, work: 30, intim: 150 };
+    const price = prices[selectedTopic] ?? 0;
     calcBtn.innerHTML = price > 0
       ? `Рассчитать матрицу · ${price} 💎 →`
       : `Рассчитать матрицу (Бесплатно) →`;
@@ -2913,7 +3057,6 @@ function initDateSelects(suffix) {
 
       if (txt.includes('Дружба')) {
         topic = 'friend';
-        
       } else if (txt.includes('Любовь')) {
         topic = 'love';
         if (!pill.innerHTML.includes('30 💎')) {
@@ -2924,6 +3067,8 @@ function initDateSelects(suffix) {
         if (!pill.innerHTML.includes('30 💎')) {
           pill.insertAdjacentHTML('beforeend', ' <span style="color:#ebd7af;font-size:11px;margin-left:4px;">· 30 💎</span>');
         }
+      } else if (txt.includes('Интим')) {
+        topic = 'intim';
       }
 
       if (topic) {
@@ -2935,11 +3080,11 @@ function initDateSelects(suffix) {
       }
     });
 
-    // Синхронизируем цену с реально выбранным типом связи
     const checkedRelation = document.querySelector('input[name="relation"]:checked');
-    selectedTopic = checkedRelation?.value === 'friendship'
-      ? 'friend'
-      : checkedRelation?.value === 'business' ? 'work' : 'love';
+    const val = checkedRelation?.value;
+    selectedTopic = val === 'friendship' ? 'friend'
+      : val === 'business' ? 'work'
+      : val === 'intim' ? 'intim' : 'love';
     window.switchCharacter(selectedTopic);
     updateCalcButtonText();
   }
@@ -2951,6 +3096,7 @@ function initDateSelects(suffix) {
   }
 })();
 </script>
+
 
 <!-- === ЖЕЛЕЗОБЕТОННЫЙ МОДУЛЬ АНИМАЦИЙ И СМУЩЕНИЯ === -->
 <style>
@@ -3102,6 +3248,63 @@ function initDateSelects(suffix) {
   0%, 100% { margin-top: 0; }
   50% { margin-top: -3px; }
 }
+/* === Стили для плашки Эрена и 4-й кнопки связи === */
+@media (min-width: 560px) {
+  .relation-chips {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+.eren-unlock-card {
+  margin-top: 10px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 118, 168, 0.35);
+  background: linear-gradient(135deg, rgba(45, 18, 42, 0.78), rgba(20, 13, 38, 0.88));
+  color: #f6efff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.eren-unlock-card:hover {
+  transform: translateY(-1px);
+  border-color: rgba(255, 118, 168, 0.75);
+  box-shadow: 0 6px 20px rgba(255, 85, 145, 0.2);
+}
+
+.eren-unlock-card.active {
+  border-color: #ff8fb8;
+  background: linear-gradient(135deg, rgba(92, 26, 68, 0.9), rgba(38, 18, 52, 0.95));
+  box-shadow: 0 0 18px rgba(255, 118, 168, 0.35);
+}
+
+.eren-unlock-card__badge {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(255, 118, 168, 0.16);
+  border: 1px solid rgba(255, 118, 168, 0.35);
+  color: #ffb8d2;
+  white-space: nowrap;
+}
+
+.eren-unlock-card.is-unlocked .eren-unlock-card__badge {
+  background: rgba(226, 184, 87, 0.18);
+  border-color: rgba(226, 184, 87, 0.45);
+  color: #f4d98e;
+}
+
+body.aura-intim #oracle-img {
+  filter: drop-shadow(0 0 26px rgba(255, 78, 136, 0.55));
+}
 </style>
 
 <script>
@@ -3121,19 +3324,26 @@ function initDateSelects(suffix) {
       'Хм... Смелый жест. Осторожнее, я ведь могу прочитать твои тайные желания... 😳',
       'Не трогай Архонта без причины... Хотя, тебе я сделаю исключение. ✨'
     ],
-    work: [
+       work: [
       'Кхм! Соблюдайте личные границы, у нас тут серьёзный анализ... 😳',
       'Неожиданно. Вы решили проверить мою стрессоустойчивость? 💼✨'
+    ],
+    intim: [
+      'Хм... Осторожнее с руками. Я не привык, чтобы ко мне прикасались так смело... 😳',
+      'Не смотри так пристально... Даже у стражей есть свои слабости. 🔥'
     ]
   };
 
+
   // Определяем активного героя по имени на плашке или по картинке
- function getCurrentSkinKey() {
+  function getCurrentSkinKey() {
   const nameTxt = charNameEl ? charNameEl.textContent.toLowerCase() : '';
+  if (nameTxt.includes('эрен')) return 'intim';
   if (nameTxt.includes('элис')) return 'friend';
   if (nameTxt.includes('серена')) return 'work';
   return 'love'; // Для Архонта
 }
+
 
 
   // Если файл _blush.png не найден — молча возвращаем обычный без поломки
@@ -3175,15 +3385,17 @@ function initDateSelects(suffix) {
     }
 
     const normalFile = oracleImg.dataset.normalSrc || 'oracle.png';
-    const blushFile = key === 'friend' ? 'oracle_love_blush.png' : key === 'love' ? 'oracle_friend_blush.png' : 'oracle_work_blush.png';
-const voiceFile = key === 'friend' ? 'alice.mp3' : key === 'love' ? 'archon.mp3' : 'serena.mp3';
+        const blushFile = key === 'friend' ? 'oracle_love_blush.png' : key === 'love' ? 'oracle_friend_blush.png' : key === 'intim' ? 'oracle_intim_blush.png' : 'oracle_work_blush.png';
+    const voiceFile = key === 'friend' ? 'alice.mp3' : key === 'love' ? 'archon.mp3' : key === 'intim' ? 'eren.mp3' : 'serena.mp3';
+
 if (window.activeOracleVoice) {
   window.activeOracleVoice.pause();
   window.activeOracleVoice.currentTime = 0;
 }
 if (!window.isSoundMuted) {
   window.activeOracleVoice = new Audio(voiceFile);
-  window.activeOracleVoice.volume = (key === 'love') ? 1.0 : 0.85;
+      window.activeOracleVoice.volume = (key === 'love') ? 1.0 : (key === 'intim') ? 0.60 : 0.85;
+
   window.activeOracleVoice.play().catch(() => {});
 }
 
