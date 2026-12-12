@@ -1602,7 +1602,7 @@ body::before {
 </head>
 <body><div id="wallet-bar" style="position: fixed; top: 14px; right: 16px; z-index: 100; background: rgba(24, 19, 44, 0.85); backdrop-filter: blur(10px); border: 1px solid rgba(235, 215, 175, 0.35); padding: 6px 14px; border-radius: 20px; display: flex; align-items: center; gap: 6px; font-family: 'Inter', sans-serif; font-size: 13px; color: #ebd7af; box-shadow: 0 4px 15px rgba(0,0,0,0.4);">
   <span>💎</span>
-  <span id="crystal-balance" style="font-weight: 600;">50</span>
+  <span id="crystal-balance" style="font-weight: 600;">0</span>
   <button onclick="addTestCrystals()" style="margin-left: 6px; background: rgba(235, 215, 175, 0.15); border: none; color: #ebd7af; border-radius: 50%; width: 20px; height: 20px; cursor: pointer; font-weight: bold;" title="Пополнить баланс (тест)">+</button>
 </div>
 
@@ -2837,7 +2837,7 @@ function initDateSelects(suffix) {
   </script>
 <script>
 (function() {
-  window.userCrystals = parseInt(localStorage.getItem('userCrystals') ?? '50', 10);
+  window.userCrystals = parseInt(localStorage.getItem('userCrystals') ?? '0', 10);
   window.currentTheme = 'friend';
   let currentSkin = localStorage.getItem('userSkin') || 'alice';
   let intimCount = parseInt(localStorage.getItem('intimUsageCount') || '0', 10);
