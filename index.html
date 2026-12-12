@@ -3329,6 +3329,27 @@ function initDateSelects(suffix) {
 body.aura-intim #oracle-img {
   filter: drop-shadow(0 0 26px rgba(255, 78, 136, 0.55));
 }
+/* Поднимаем кликабельные элементы сцены над соседними панелями на ПК */
+.oracle-scene {
+  position: relative;
+  z-index: 10;
+}
+
+.table-props,
+.table-prop,
+.oracle-skins,
+#eren-skin-card,
+#oracle-avatar {
+  position: relative;
+  z-index: 25;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.oracle-speech,
+.oracle-aura {
+  pointer-events: none;
+}
 </style>
 
 <script>
@@ -4448,31 +4469,36 @@ document.querySelectorAll('.table-prop').forEach((btn) => {
 function toggleOracleChat(forceState) {
   const panelMatrix = document.getElementById('panelMatrix');
   const panelChat = document.getElementById('panelChat');
-  
-  const isChatOpen = panelChat.style.display !== 'none';
+  if (!panelMatrix || !panelChat) return;
+
+  const isChatOpen = getComputedStyle(panelChat).display !== 'none';
   const shouldOpen = typeof forceState === 'boolean' ? forceState : !isChatOpen;
 
   window.Telegram?.WebApp?.HapticFeedback?.selectionChanged();
 
   if (shouldOpen) {
-    panelMatrix.style.display = 'none';
-    panelChat.style.display = 'flex';
-   } else {
-    panelChat.style.display = 'none';
-    panelMatrix.style.display = 'contents';
+    panelMatrix.style.setProperty('display', 'none', 'important');
+    panelChat.style.setProperty('display', 'flex', 'important');
+
+    // Плавно перебрасываем к блоку «Диалог с проводником» и ставим фокус в поле ввода
+    requestAnimationFrame(() => {
+      panelChat.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const inputEl = document.getElementById('aiQuestionInput');
+      if (inputEl) inputEl.focus({ preventScroll: true });
+    });
+  } else {
+    panelChat.style.setProperty('display', 'none', 'important');
+    panelMatrix.style.setProperty('display', 'contents', 'important');
     setActiveTableProp('item2');
   }
 }
 
-
 const AI_QUESTION_COST = 75;
-// ▼ ВСТАВЬТЕ СЮДА СВОЮ ССЫЛКУ ВМЕСТО ЭТОЙ ▼
-const MY_WORKER_URL = "https://matrix-oracle-bot.yatipoutka.workers.dev	";
 
 async function sendAiQuestion() {
   const input = document.getElementById('aiQuestionInput');
   const messagesBox = document.getElementById('aiChatMessages');
-  const sendBtn = document.querySelector('.ai-send-btn');
+  const sendBtn = document.querySelector('#panelChat button[onclick*="sendAiQuestion"]');
   const question = input.value.trim();
 
   if (!question) {
@@ -4480,71 +4506,89 @@ async function sendAiQuestion() {
     return;
   }
 
-  const currentBalance = Number(window.userCrystals  0);
+  const currentBalance = Number(window.userCrystals || 0);
   if (currentBalance < AI_QUESTION_COST) {
     window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred('error');
     if (typeof window.openStarsShop === 'function') window.openStarsShop();
     return;
   }
 
+  const tgUserId = window.Telegram?.WebApp?.initDataUnsafe?.user?.id;
+  if (!tgUserId) {
+    alert("Откройте приложение внутри Telegram (@matrix_22arcana_bot), чтобы задать вопрос проводнику.");
+    return;
+  }
+
+  // Определяем активного персонажа (love = Элис, friend = Архонт, work = Серена, intim = Эрен)
+  let activeSkin = "friend";
+  if (document.body.classList.contains("aura-love")) activeSkin = "love";
+  else if (document.body.classList.contains("aura-work")) activeSkin = "work";
+  else if (document.body.classList.contains("aura-intim")) activeSkin = "intim";
+
   window.Telegram?.WebApp?.HapticFeedback?.impactOccurred('medium');
 
-  // Добавляем сообщение пользователя
+  // 1. Показываем вопрос пользователя
   const userBubble = document.createElement('div');
   userBubble.className = 'ai-msg ai-msg-user';
   userBubble.textContent = question;
   messagesBox.appendChild(userBubble);
 
   input.value = '';
-  sendBtn.disabled = true;
-  sendBtn.textContent = 'Оракул всматривается в арканы...';
+  input.disabled = true;
+  if (sendBtn) sendBtn.disabled = true;
 
-  const loadingBubble = document.createElement('div');
-  loadingBubble.className = 'ai-msg ai-msg-bot';
-  loadingBubble.textContent = '✨ Карты раскрываются...';
-  messagesBox.appendChild(loadingBubble);
+  // 2. Показываем индикатор «Проводник смотрит в карты...»
+  const typingBubble = document.createElement('div');
+  typingBubble.className = 'ai-msg ai-msg-bot';
+  typingBubble.textContent = '🔮 Проводник всматривается в арканы...';
+  messagesBox.appendChild(typingBubble);
   messagesBox.scrollTop = messagesBox.scrollHeight;
 
   try {
-    const tgUser = window.Telegram?.WebApp?.initDataUnsafe?.user;
-    const userId = tgUser?.id  localStorage.getItem('tgUserId')  'guest';
-    const activeSkin = window.currentSkin  localStorage.getItem('selectedSkin')  'archon';
-
-    const res = await fetch(`${MY_WORKER_URL}/api/ask`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ user_id: userId, question, skin: activeSkin })
+    // Берём URL вашего воркера из переменной в коде (WORKER_URL или MY_WORKER_URL)
+    const workerEndpoint = (typeof WORKER_URL !== "undefined" ? WORKER_URL : MY_WORKER_URL);
+    const res = await fetch(`${workerEndpoint}/api/ask`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        user_id: tgUserId,
+        question: question,
+        skin: activeSkin
+      })
     });
 
     const data = await res.json();
 
-    if (!res.ok  data.error === 'not_enough_crystals') {
-      loadingBubble.remove();
+    if (res.status === 402 || data.error === "not_enough_crystals") {
+      typingBubble.remove();
       if (typeof window.openStarsShop === 'function') window.openStarsShop();
       return;
     }
 
-    // Обновляем баланс на экране из ответа сервера
+    if (!res.ok || !data.ok) {
+      typingBubble.textContent = '⚠️ Связь с астралом прервалась. Кристаллы не списаны — попробуйте ещё раз.';
+      return;
+    }
+
+    // 3. Выводим живой ответ нейросети и обновляем баланс с сервера
+    typingBubble.textContent = data.answer;
     window.userCrystals = Number(data.crystals);
     localStorage.setItem('userCrystals', String(window.userCrystals));
-    if (typeof window.updateWalletUI === 'function') window.updateWalletUI();
-
-    // Выводим ответ нейросети в чат и в диалоговое окно персонажа
-    loadingBubble.textContent = data.answer;
-    messagesBox.scrollTop = messagesBox.scrollHeight;
-
-    const dialogueText = document.querySelector('.oracle-dialogue__text, #oracle-text');
-    if (dialogueText) dialogueText.textContent = data.answer;
+    const balEl = document.getElementById("crystal-balance");
+    if (balEl) balEl.textContent = window.userCrystals;
 
     window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred('success');
-
-  } catch (e) {
-    loadingBubble.textContent = '⚠️ Связь с астралом прервалась. Кристаллы не списаны, попробуй ещё раз.';
+  } catch (err) {
+    typingBubble.textContent = '⚠️ Ошибка соединения с сервером. Кристаллы не списаны.';
   } finally {
-    sendBtn.disabled = false;
-    sendBtn.textContent = 'Задать вопрос · 75 💎 →';
+    input.disabled = false;
+    if (sendBtn) sendBtn.disabled = false;
+    input.focus();
+    messagesBox.scrollTop = messagesBox.scrollHeight;
   }
 }
+
+
 // Переключение активной подсветки кнопок на столе
 function setActiveTableProp(propId) {
   document.querySelectorAll('.table-prop').forEach(btn => {
@@ -4552,25 +4596,26 @@ function setActiveTableProp(propId) {
   });
 }
 
-// 1. Кнопка "Спросить оракула" (item1) -> открывает окно с полем ввода
-const btnAskOracle = document.querySelector('.table-prop[data-prop="item1"]');
-if (btnAskOracle) {
-  btnAskOracle.addEventListener('click', (e) => {
-    e.stopImmediatePropagation();
-    toggleOracleChat(true);       // Открываем чат
-    setActiveTableProp('item1');  // Подсвечиваем кнопку "Спросить оракула"
-  }, true);
-}
+// Единый надёжный обработчик клика по предметам на столе (работает и на ПК, и на телефоне)
+document.addEventListener('click', (e) => {
+  const propBtn = e.target.closest('.table-prop');
+  if (!propBtn) return;
 
-// 2. Кнопка "Матрица совместимости" (item2) -> открывает форму Ты / Партнёр
-const btnMatrixMode = document.querySelector('.table-prop[data-prop="item2"]');
-if (btnMatrixMode) {
-  btnMatrixMode.addEventListener('click', (e) => {
+  const propId = propBtn.dataset.prop;
+
+  if (propId === 'item1') {
+    e.preventDefault();
     e.stopImmediatePropagation();
-    toggleOracleChat(false);      // Возвращаем Матрицу
-    setActiveTableProp('item2');  // Подсвечиваем кнопку "Матрица совместимости"
-  }, true);
-}
+    toggleOracleChat(true);
+    setActiveTableProp('item1');
+  } else if (propId === 'item2') {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    toggleOracleChat(false);
+    setActiveTableProp('item2');
+  }
+}, true);
+</script>
 
 </script>
 </body>
