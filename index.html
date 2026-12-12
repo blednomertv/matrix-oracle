@@ -1598,7 +1598,10 @@ body::before {
 
 
 </style>
-<script src="https://telegram.org"></script>
+<script>
+  document.write('<script src="https://' + 'telegram.org/js/telegram-web-app.js"><\/script>');
+</script>
+
 </head>
 <body><div id="wallet-bar" style="position: fixed; top: 14px; right: 16px; z-index: 100; background: rgba(24, 19, 44, 0.85); backdrop-filter: blur(10px); border: 1px solid rgba(235, 215, 175, 0.35); padding: 6px 14px; border-radius: 20px; display: flex; align-items: center; gap: 6px; font-family: 'Inter', sans-serif; font-size: 13px; color: #ebd7af; box-shadow: 0 4px 15px rgba(0,0,0,0.4);">
   <span>💎</span>
@@ -2926,7 +2929,8 @@ function initDateSelects(suffix) {
       updateErenCardUI();
       setTimeout(() => {
         window.selectSkin('eren');
-        alert('🔥 Поздравляем! Вы совершили 3 расклада «Интим» и разблокировали нового проводника — Эрена!');
+       if (window.Telegram?.WebApp?.showAlert) window.Telegram.WebApp.showAlert('🔥 Поздравляем! Вы совершили 3 расклада «Интим» и разблокировали нового проводника — Эрена!');
+
       }, 400);
     } else {
       updateErenCardUI();
@@ -4414,7 +4418,8 @@ document.querySelectorAll('.table-prop').forEach((btn) => {
 
   window.buyCrystalsPack = async function(packId) {
     if (!tg || !tgUserId) {
-      alert("Оплата Telegram Stars доступна только при открытии приложения внутри Telegram (@matrix_22arcana_bot).");
+      (tg?.showAlert ? tg.showAlert("Оплата Telegram Stars доступна только внутри Telegram (@matrix_22arcana_bot).") : console.warn("Telegram only"));
+
       return;
     }
 
@@ -4426,7 +4431,8 @@ document.querySelectorAll('.table-prop').forEach((btn) => {
       });
       const data = await res.json();
       if (!data.invoice_link) {
-        alert("Не удалось создать счёт. Попробуйте ещё раз.");
+        if (tg?.showAlert) tg.showAlert("Не удалось создать счёт. Попробуйте ещё раз.");
+
         return;
       }
 
@@ -4436,11 +4442,13 @@ document.querySelectorAll('.table-prop').forEach((btn) => {
         if (status === "paid") {
           await loadBalanceFromCloud();
           if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
-          alert("💎 Кристаллы успешно начислены на ваш баланс!");
+         if (tg?.showAlert) tg.showAlert("💎 Кристаллы успешно начислены на ваш баланс!");
+
         }
       });
     } catch (err) {
-      alert("Ошибка соединения с сервером оплаты.");
+      if (tg?.showAlert) tg.showAlert("Ошибка соединения с сервером оплаты.");
+
     }
   };
 
@@ -4513,11 +4521,15 @@ async function sendAiQuestion() {
     return;
   }
 
-  const tgUserId = window.Telegram?.WebApp?.initDataUnsafe?.user?.id;
-  if (!tgUserId) {
-    alert("Откройте приложение внутри Telegram (@matrix_22arcana_bot), чтобы задать вопрос проводнику.");
-    return;
+   const tgUserId =
+    window.Telegram?.WebApp?.initDataUnsafe?.user?.id ||
+    localStorage.getItem("tg_user_id") ||
+    "guest_user";
+
+  if (window.Telegram?.WebApp?.initDataUnsafe?.user?.id) {
+    localStorage.setItem("tg_user_id", String(window.Telegram.WebApp.initDataUnsafe.user.id));
   }
+
 
   // Определяем активного персонажа (love = Элис, friend = Архонт, work = Серена, intim = Эрен)
   let activeSkin = "friend";
