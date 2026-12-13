@@ -1797,16 +1797,27 @@ body::before {
       ← Вернуться к матрице
     </button>
 
-    <div class="ai-chat-header">
-      <span class="ai-chat-badge">✦ Диалог с проводником</span>
-      <span class="ai-chat-hint">Задайте вопрос о судьбе, чувствах или выборе</span>
-    </div>
+      <div class="ai-chat-header">
+    <span class="ai-chat-badge" id="chatPersonaTitle">✦ Диалог · Архонт Судеб</span>
+    <span class="ai-chat-hint">Выберите проводника или задайте вопрос арканам</span>
+  </div>
 
-    <div class="ai-chat-messages" id="aiChatMessages">
-      <div class="ai-msg ai-msg-bot">
-        Карты готовы слушать. О чём ты хочешь спросить арканы?
-      </div>
+   <div id="chatPersonaTabs" style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px;">
+    <button type="button" class="chat-guide-btn" data-guide="alice" onclick="switchGuideFromChat('alice')">🔮 Элис</button>
+    <button type="button" class="chat-guide-btn" data-guide="archon" onclick="switchGuideFromChat('archon')">✨ Архонт</button>
+    <button type="button" class="chat-guide-btn" data-guide="serena" onclick="switchGuideFromChat('serena')">♟ Серена</button>
+    <button type="button" class="chat-guide-btn" data-guide="eren" onclick="switchGuideFromChat('eren')">🔥 Эрен</button>
+  </div>
+
+
+  <div class="ai-chat-messages" id="aiChatMessages">
+    <div class="ai-msg ai-msg-bot" id="aiChatGreeting">
+      Карты готовы слушать. О чём ты хочешь спросить арканы?
     </div>
+  </div>
+
+
+   
 
     <div class="ai-input-wrap">
       <textarea 
@@ -3036,7 +3047,8 @@ function initDateSelects(suffix) {
     } else if (nameEl) {
       nameEl.textContent = skin.name;
     }
-  };
+ updatePersonaTexts(currentSkin);
+ };
 
   // Переключение темы расклада
    window.switchCharacter = function(type) {
@@ -4541,9 +4553,85 @@ function toggleOracleChat(forceState) {
   }
 }
 
+const PERSONA_NAMES = {
+  alice: 'Элис · Подруга-таролог',
+  archon: 'Архонт Судеб',
+  serena: 'Серена · Ментор',
+  eren: 'Эрен · Повелитель страсти'
+};
+
+const PERSONA_UI_DATA = {
+  alice: {
+    tableQuotes: [
+      'Свечи уже горят, милая... Расскажи, о ком сейчас болит или поёт твоё сердце?',
+      'Карты чувствуют твоё волнение. Давай заглянем в тайные нити ваших чувств.',
+      'Иногда один честный взгляд в арканы распутывает то, о чём вы молчите месяцами.'
+    ],
+    chatGreeting: 'Привет, душа моя ✨ Я уже тасую колоду. Спроси меня о чувствах, скрытых мыслях любимого или о том, куда ведёт ваша связь...'
+  },
+  archon: {
+    tableQuotes: [
+      'Звёзды сегодня слишком шумные... Назови два имени, и я посмотрю, пересекаются ли ваши орбиты.',
+      'Ни одна встреча не случайна в узоре двадцати двух арканов. Чью судьбу мы прочтём?',
+      'Колесо Фортуны уже делает оборот. Прикоснись к матрице, чтобы увидеть скрытый замысел.'
+    ],
+    chatGreeting: 'Хроники открыты перед тобой. Задай свой вопрос о судьбе, кармическом уроке или предстоящем выборе — арканы дадут знак.'
+  },
+  serena: {
+    tableQuotes: [
+      'Интуиция — хороший советчик, но я предпочитаю точный расчёт по арканам. Проверяем союз?',
+      'Давай без иллюзий посмотрим, где в этом союзе реальный ресурс, а где — пустая трата сил.',
+      'Сильные решения любят ясность. Вводи даты — разберём вашу совместимость по полочкам.'
+    ],
+    chatGreeting: 'Сфокусируйся на главной цели. Спроси о партнёрстве, деньгах, карьере или скрытых мотивах человека — разберём стратегию.'
+  },
+  eren: {
+    tableQuotes: [
+      'Ммм, ты всё-таки заглянула на огонёк... Проверим, насколько сильно между вами искрит?',
+      'Забудь о приличиях — арканы видят то, что происходит, когда гаснет свет.',
+      'Опасная игра... Мне нравится. Назови имена, и я раскрою вашу истинную химию.'
+    ],
+    chatGreeting: 'Ну здравствуй... Карты уже чувствуют жар твоих мыслей. Спроси о тайном влечении, страсти или о том, что он скрывает за маской...'
+  }
+};
+
+function updatePersonaTexts(skinKey) {
+  const key = PERSONA_UI_DATA[skinKey] ? skinKey : 'archon';
+  const data = PERSONA_UI_DATA[key];
+  const randomQuote = data.tableQuotes[Math.floor(Math.random() * data.tableQuotes.length)];
+
+  const chatTitleEl = document.getElementById('chatPersonaTitle');
+  if (chatTitleEl) {
+    chatTitleEl.textContent = '✦ Диалог · ' + PERSONA_NAMES[key];
+  }
+
+  document.querySelectorAll('.chat-guide-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.guide === key);
+  });
+
+  const speechEl = document.getElementById('oracleSpeechText') || document.querySelector('.oracle-speech, #oracleSpeech, .dialogue-text');
+  if (speechEl) speechEl.textContent = randomQuote;
+
+  const chatIntroEl = document.getElementById('aiChatGreeting');
+  if (chatIntroEl) chatIntroEl.textContent = data.chatGreeting;
+}
+
+function switchGuideFromChat(key) {
+  const targetBtn = document.querySelector(`[data-skin="${key}"], [onclick*="'${key}'"]`);
+  if (targetBtn) {
+    targetBtn.click();
+  } else if (typeof applySkin === 'function') {
+    applySkin(key);
+  } else if (typeof selectSkin === 'function') {
+    selectSkin(key);
+  } else {
+    updatePersonaTexts(key);
+  }
+}
+
 const AI_QUESTION_COST = 75;
 
-async function sendAiQuestion() {
+	async function  sendAiQuestion() {
   const input = document.getElementById('aiQuestionInput');
   const messagesBox = document.getElementById('aiChatMessages');
   const sendBtn = document.querySelector('#panelChat button[onclick*="sendAiQuestion"]');
