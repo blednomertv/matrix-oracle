@@ -1597,6 +1597,114 @@ body::before {
 
 
 
+/* === Пышные облака вокруг персонажа и вокруг стола === */
+.oracle-character {
+  -webkit-mask-image: radial-gradient(
+    ellipse 46% 52% at 50% 46%,
+    #000 66%,
+    rgba(0, 0, 0, 0.7) 84%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    ellipse 46% 52% at 50% 46%,
+    #000 66%,
+    rgba(0, 0, 0, 0.7) 84%,
+    transparent 100%
+  );
+}
+
+.oracle-clouds-wrap {
+  position: absolute;
+  inset: -40px -80px -160px -80px;
+  pointer-events: none;
+  z-index: 1;
+  overflow: visible;
+  opacity: 1;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+  -webkit-mask-image: radial-gradient(
+    ellipse 49% 51% at 50% 48%,
+    #000 44%,
+    rgba(0, 0, 0, 0.55) 70%,
+    transparent 96%
+  );
+  mask-image: radial-gradient(
+    ellipse 49% 51% at 50% 48%,
+    #000 44%,
+    rgba(0, 0, 0, 0.55) 70%,
+    transparent 96%
+  );
+}
+
+.oracle-clouds-wrap.clouds-hidden {
+  opacity: 0 !important;
+  transform: scale(0.95);
+}
+
+@keyframes cloudRingLeft {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(10px, -6px) scale(1.04); }
+}
+
+@keyframes cloudRingRight {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-10px, -5px) scale(1.04); }
+}
+
+.cloud-cluster-left,
+.cloud-cluster-right {
+  position: absolute;
+  width: 130px;
+  height: 65px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.28);
+  filter: blur(20px);
+}
+
+/* Левая дуга вокруг персонажа + клубы слева и снизу вокруг стола */
+.cloud-cluster-left {
+  left: 45px;
+  top: 26%;
+  box-shadow:
+    65px -60px 0 14px rgba(255, 255, 255, 0.24),
+    155px -75px 0 18px rgba(245, 240, 255, 0.28),
+    245px -65px 0 14px rgba(255, 255, 255, 0.22),
+    -15px 55px 0 16px rgba(255, 255, 255, 0.34),
+    10px 125px 0 18px rgba(245, 240, 255, 0.36),
+    /* Вокруг левого края стола и под столом */
+    -10px 210px 0 24px rgba(255, 255, 255, 0.38),
+    65px 235px 0 22px rgba(240, 235, 255, 0.34),
+    -5px 285px 0 28px rgba(255, 255, 255, 0.30),
+    85px 310px 0 30px rgba(245, 240, 255, 0.26),
+    25px 365px 0 34px rgba(255, 255, 255, 0.20),
+    125px 390px 0 36px rgba(235, 230, 255, 0.14),
+    70px 440px 0 40px rgba(235, 230, 255, 0.08);
+  animation: cloudRingLeft 10s ease-in-out infinite;
+}
+
+/* Правая дуга вокруг персонажа + клубы справа и снизу вокруг стола */
+.cloud-cluster-right {
+  right: 45px;
+  top: 28%;
+  box-shadow:
+    -65px -55px 0 14px rgba(255, 255, 255, 0.24),
+    -145px -70px 0 16px rgba(245, 240, 255, 0.22),
+    15px 55px 0 16px rgba(255, 255, 255, 0.34),
+    -10px 125px 0 18px rgba(245, 240, 255, 0.36),
+    /* Вокруг правого края стола и под столом */
+    10px 210px 0 24px rgba(255, 255, 255, 0.38),
+    -75px 235px 0 22px rgba(240, 235, 255, 0.34),
+    -165px 245px 0 20px rgba(255, 255, 255, 0.30),
+    5px 285px 0 28px rgba(255, 255, 255, 0.30),
+    -85px 310px 0 30px rgba(245, 240, 255, 0.26),
+    -180px 325px 0 26px rgba(255, 255, 255, 0.22),
+    -35px 370px 0 34px rgba(255, 255, 255, 0.18),
+    -135px 395px 0 36px rgba(235, 230, 255, 0.14),
+    -80px 445px 0 40px rgba(235, 230, 255, 0.08);
+  animation: cloudRingRight 12s ease-in-out infinite;
+}
+
+
+
 </style>
 <script>
   document.write('<script src="https://' + 'telegram.org/js/telegram-web-app.js"><\/script>');
@@ -1635,7 +1743,11 @@ body::before {
       <div class="consultation-layout">
         <aside class="oracle-scene" id="oracle-scene" aria-label="Архонт Судеб">
           <div class="oracle-visual">
-          <div class="oracle-scene__halo" aria-hidden="true"></div>
+          <div class="oracle-scene__halo" aria-hidden="true"></div><div class="oracle-clouds-wrap">
+  <div class="cloud-cluster-left"></div>
+  <div class="cloud-cluster-right"></div>
+</div>
+
           <button class="oracle-character" id="oracle-character" type="button" aria-label="Архонт Судеб: переключить реплику">
             <img src="oracle.png" id="oracle-img" alt="Архонт Судеб с золотой картой" width="1024" height="1536" draggable="false">
           
@@ -5019,6 +5131,22 @@ window.togglePouchPanel = function(shouldOpen) {
   if (startBtn) startBtn.addEventListener("click", drawFromPouch);
   if (againBtn) againBtn.addEventListener("click", drawFromPouch);
   if (closeBtn) closeBtn.addEventListener("click", () => modal.classList.remove("active"));
+})();
+</script>
+<script>
+(function() {
+  const origSelectSkin = window.selectSkin;
+  if (typeof origSelectSkin === "function") {
+    window.selectSkin = function(skinKey) {
+      const clouds = document.querySelector(".oracle-clouds-wrap");
+      if (clouds) clouds.classList.add("clouds-hidden");
+      const res = origSelectSkin.apply(this, arguments);
+      setTimeout(() => {
+        if (clouds) clouds.classList.remove("clouds-hidden");
+      }, 320);
+      return res;
+    };
+  }
 })();
 </script>
 </body>
