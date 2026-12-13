@@ -1684,7 +1684,7 @@ body::before {
   <button type="button" class="skin-btn" data-skin="serena" onclick="window.selectSkin('serena')">♟️ Серена</button>
 </div><button type="button" id="eren-skin-card" class="eren-unlock-card" data-skin="eren" onclick="window.handleErenClick()">
   <span id="eren-card-title">🔒 Эрен · Повелитель страсти</span>
-  <span id="eren-card-badge" class="eren-unlock-card__badge">Интим: 0/3</span>
+  <span id="eren-card-badge" class="eren-unlock-card__badge">Интим: 0/1</span>
 </button>
 
 
@@ -1792,7 +1792,27 @@ body::before {
           </svg>
           <span>Расчёт выполняется только на этом устройстве. Имена и даты никуда не отправляются.</span>
         </p>
-        </div>  <div id="panelChat" class="ai-chat-panel" style="display: none;">
+        </div> <div id="panelPouch" class="ai-chat-panel" style="display: none;">
+  <button type="button" class="ai-back-btn" onclick="togglePouchPanel(false)">
+    ← Вернуться к матрице
+  </button>
+
+  <div class="ai-chat-header">
+    <span class="ai-chat-badge">✦ Мешочек Судьбы · Гадание вслепую</span>
+    <span class="ai-chat-hint">Вытяните случайный артефакт и узнайте его тайный знак</span>
+  </div>
+
+  <div style="text-align: center; padding: 14px 10px;">
+    <img id="pouchPanelMainImg" src="prop3.png" alt="Мешочек Судьбы" style="width: 132px; height: 132px; object-fit: contain; filter: drop-shadow(0 0 18px rgba(244, 217, 142, 0.45)); transition: transform 0.3s ease;">
+    <p style="font-size: 14px; line-height: 1.5; color: rgba(235, 215, 175, 0.85); margin: 12px 0 18px;">
+      Внутри скрыты 9 древних символов: Ключ, Кольцо, Монета, Конфета, Нитка, Луковица, Зеркало, Булавка и Лавровый лист. Сосредоточьтесь на вопросе и доверьтесь интуиции.
+    </p>
+    <button type="button" class="primary-button" id="startPouchDrawBtn" style="width: 100%; justify-content: center;">
+      <span>Вытянуть предмет · 1 раз в день 🎁 / 35 💎</span>
+    </button>
+  </div>
+</div>
+ <div id="panelChat" class="ai-chat-panel" style="display: none;">
     <button type="button" class="ai-back-btn" onclick="toggleOracleChat(false)">
       ← Вернуться к матрице
     </button>
@@ -2923,7 +2943,8 @@ function initDateSelects(suffix) {
     } else {
       card.classList.remove('is-unlocked', 'active');
       titleEl.textContent = '🔒 Эрен · Повелитель страсти';
-      badgeEl.textContent = `Интим: ${Math.min(intimCount, 3)}/3`;
+          badgeEl.textContent = `Интим: ${Math.min(intimCount, 1)}/1`;
+
     }
   }
   window.updateErenCardUI = updateErenCardUI;
@@ -2934,18 +2955,18 @@ function initDateSelects(suffix) {
     intimCount += 1;
     localStorage.setItem('intimUsageCount', String(intimCount));
 
-    if (intimCount >= 3) {
-      erenUnlocked = true;
-      localStorage.setItem('erenUnlocked', 'true');
-      updateErenCardUI();
-      setTimeout(() => {
-        window.selectSkin('eren');
-       if (window.Telegram?.WebApp?.showAlert) window.Telegram.WebApp.showAlert('🔥 Поздравляем! Вы совершили 3 расклада «Интим» и разблокировали нового проводника — Эрена!');
+     if (intimCount >= 1) {
+    erenUnlocked = true;
+    localStorage.setItem('erenUnlocked', 'true');
+    updateErenCardUI();
+    setTimeout(() => {
+      window.selectSkin('eren');
+      if (window.Telegram?.WebApp?.showAlert) window.Telegram.WebApp.showAlert('🔥 Поздравляем! Вы совершили расклад «Интим» и разблокировали нового проводника — Эрена!');
+    }, 400);
+  } else {
+    updateErenCardUI();
+  }
 
-      }, 400);
-    } else {
-      updateErenCardUI();
-    }
   };
 
   // Клик по отдельной плашке Эрена
@@ -2954,11 +2975,12 @@ function initDateSelects(suffix) {
       window.selectSkin('eren');
       return;
     }
-    const left = Math.max(0, 3 - intimCount);
-    const dialogueEl = document.getElementById('oracle-dialogue-text');
-    if (dialogueEl) {
-      dialogueEl.textContent = `Эрен присматривается к тебе из тени... Сделай ещё ${left} расклад(а) в режиме «Интим» (150 💎), чтобы открыть его.`;
-    }
+      const left = Math.max(0, 1 - intimCount);
+  const dialogueEl = document.getElementById('oracle-dialogue-text');
+  if (dialogueEl) {
+    dialogueEl.textContent = `Эрен присматривается к тебе из тени... Сделай ещё ${left} расклад в режиме «Интим» (150 💎), чтобы открыть его.`;
+  }
+
   };
 
   window.addTestCredits = window.addTestCrystals = function() {
@@ -4538,7 +4560,9 @@ function toggleOracleChat(forceState) {
 
   if (shouldOpen) {
     panelMatrix.style.setProperty('display', 'none', 'important');
-    panelChat.style.setProperty('display', 'flex', 'important');
+    panelChat.style.setProperty('display', 'flex', 'important');const panelPouch = document.getElementById('panelPouch');
+if (panelPouch) panelPouch.style.setProperty('display', 'none', 'important');
+
 
     // Плавно перебрасываем к блоку «Диалог с проводником» и ставим фокус в поле ввода
     requestAnimationFrame(() => {
@@ -4547,7 +4571,9 @@ function toggleOracleChat(forceState) {
       if (inputEl) inputEl.focus({ preventScroll: true });
     });
   } else {
-    panelChat.style.setProperty('display', 'none', 'important');
+    panelChat.style.setProperty('display', 'none', 'important');const panelPouch = document.getElementById('panelPouch');
+if (panelPouch) panelPouch.style.setProperty('display', 'none', 'important');
+
     panelMatrix.style.setProperty('display', 'contents', 'important');
     setActiveTableProp('item2');
   }
@@ -4751,28 +4777,34 @@ document.addEventListener('click', (e) => {
     e.stopImmediatePropagation();
     toggleOracleChat(true);
     setActiveTableProp('item1');
-  } else if (propId === 'item2') {
+    } else if (propId === 'item2') {
     e.preventDefault();
     e.stopImmediatePropagation();
     toggleOracleChat(false);
     setActiveTableProp('item2');
+  } else if (propId === 'item3') {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    togglePouchPanel(true);
+    setActiveTableProp('item3');
   }
+
 }, true);
 </script>
 
 </script>
 <!-- === ОКНО: МЕШОЧЕК СУДЬБЫ === -->
 <style>
-  @keyframes pouchShake {
-    0%, 100% { transform: translate(-50%, -50%) rotate(0deg) scale(1.05); }
-    20% { transform: translate(-50%, -50%) rotate(-12deg) scale(1.12); }
-    40% { transform: translate(-50%, -50%) rotate(12deg) scale(1.12); }
-    60% { transform: translate(-50%, -50%) rotate(-8deg) scale(1.08); }
-    80% { transform: translate(-50%, -50%) rotate(8deg) scale(1.08); }
+  @keyframes pouchPanelShake {
+    0%, 100% { transform: rotate(0deg) scale(1.04); }
+    20% { transform: rotate(-12deg) scale(1.12); }
+    40% { transform: rotate(12deg) scale(1.12); }
+    60% { transform: rotate(-8deg) scale(1.08); }
+    80% { transform: rotate(8deg) scale(1.08); }
   }
-  .pouch-shaking {
-    animation: pouchShake 0.65s ease-in-out infinite !important;
-    filter: drop-shadow(0 0 18px rgba(244, 217, 142, 0.85)) !important;
+  .pouch-panel-shaking {
+    animation: pouchPanelShake 0.65s ease-in-out infinite !important;
+    filter: drop-shadow(0 0 24px rgba(244, 217, 142, 0.9)) !important;
   }
   #pouchModal {
     position: fixed; inset: 0; z-index: 9999;
@@ -4846,14 +4878,37 @@ document.addEventListener('click', (e) => {
     <div class="pouch-subtitle" id="pouchItemMeaning">Проводник прислушивается к судьбе</div>
     <div class="pouch-prediction" id="pouchPredictionText">Подождите пару секунд, мешочек раскрывает тайну...</div>
     <button type="button" class="pouch-btn" id="pouchAgainBtn">Вытянуть ещё (35 💎)</button>
-    <button type="button" class="pouch-btn-secondary" id="pouchCloseBtn">Вернуться к столу</button>
+    <button type="button" class="pouch-btn-secondary" id="pouchCloseBtn">Вернуться к мешочку</button>
   </div>
 </div>
 
 <script>
+window.togglePouchPanel = function(shouldOpen) {
+  const panelMatrix = document.getElementById('panelMatrix');
+  const panelChat = document.getElementById('panelChat');
+  const panelPouch = document.getElementById('panelPouch');
+  if (!panelPouch) return;
+
+  if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.HapticFeedback) {
+    window.Telegram.WebApp.HapticFeedback.selectionChanged();
+  }
+
+  if (shouldOpen) {
+    if (panelMatrix) panelMatrix.style.setProperty('display', 'none', 'important');
+    if (panelChat) panelChat.style.setProperty('display', 'none', 'important');
+    panelPouch.style.setProperty('display', 'flex', 'important');
+    if (typeof setActiveTableProp === 'function') setActiveTableProp('item3');
+  } else {
+    panelPouch.style.setProperty('display', 'none', 'important');
+    if (panelChat) panelChat.style.setProperty('display', 'none', 'important');
+    if (panelMatrix) panelMatrix.style.setProperty('display', 'block', 'important');
+    if (typeof setActiveTableProp === 'function') setActiveTableProp('item2');
+  }
+};
+
 (function() {
   const POUCH_ITEMS = [
-    { key: "key", name: "Ключ", meaning: "открытие новых дверей, переезд или решение сложной задачи", img: "item_key.png", emoji: "🗝" },
+    { key: "key", name: "Ключ", meaning: "открытие новых дверей, переезд или решение сложной задачи", img: "item_key.png", emoji: "🗝️" },
     { key: "ring", name: "Кольцо", meaning: "важный союз, помолвка или укрепление отношений", img: "item_ring.png", emoji: "💍" },
     { key: "coin", name: "Монета", meaning: "прибыль, удачная сделка и финансовый рост", img: "item_coin.png", emoji: "🪙" },
     { key: "candy", name: "Конфета", meaning: "сладкая жизнь, радостные новости и приятные сюрпризы", img: "item_candy.png", emoji: "🍬" },
@@ -4864,7 +4919,8 @@ document.addEventListener('click', (e) => {
     { key: "leaf", name: "Лавровый лист", meaning: "победа, признание заслуг и карьерный успех", img: "item_leaf.png", emoji: "🌿" }
   ];
 
-  const pouchBtn = document.querySelector('[data-prop="item3"]');
+  const startBtn = document.getElementById("startPouchDrawBtn");
+  const mainImg = document.getElementById("pouchPanelMainImg");
   const modal = document.getElementById("pouchModal");
   const visualEl = document.getElementById("pouchVisual");
   const titleEl = document.getElementById("pouchItemTitle");
@@ -4897,26 +4953,28 @@ document.addEventListener('click', (e) => {
     if (isDrawing) return;
     isDrawing = true;
 
+    if (startBtn) startBtn.disabled = true;
+    if (againBtn) againBtn.disabled = true;
+
     if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.HapticFeedback) {
       window.Telegram.WebApp.HapticFeedback.impactOccurred("medium");
     }
 
-    if (pouchBtn) pouchBtn.classList.add("pouch-shaking");
+    if (mainImg) mainImg.classList.add("pouch-panel-shaking");
 
     const randomItem = POUCH_ITEMS[Math.floor(Math.random() * POUCH_ITEMS.length)];
 
-    // Небольшая пауза на анимацию тряски мешочка
     await new Promise(r => setTimeout(r, 750));
-    if (pouchBtn) pouchBtn.classList.remove("pouch-shaking");
+    if (mainImg) mainImg.classList.remove("pouch-panel-shaking");
 
-    visualEl.innerHTML = <img src="${randomItem.img}" alt="${randomItem.name}" class="pouch-item-img" onerror="this.outerHTML='<div class=\\'pouch-item-fallback\\'>${randomItem.emoji}</div>'">;
+    visualEl.innerHTML = `<img src="${randomItem.img}" alt="${randomItem.name}" class="pouch-item-img" onerror="this.outerHTML='<div class=\\'pouch-item-fallback\\'>${randomItem.emoji}</div>'">`;
     titleEl.textContent = randomItem.name;
     meaningEl.textContent = "Знак: " + randomItem.meaning;
     textEl.textContent = "Проводник расшифровывает знак...";
     modal.classList.add("active");
 
     try {
-      const response = await fetch("https://matrix-oracle-bot.yatipoutka.workers.dev/api/pouch", {
+      const response = await fetch("https://matrix-oracle-bot.yatipoutka.workers.dev", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -4931,12 +4989,14 @@ document.addEventListener('click', (e) => {
 
       if (res.ok) {
         textEl.textContent = res.prediction;
+        if (typeof res.crystals === "number") {
+          window.userCrystals = Number(res.crystals);
+          localStorage.setItem("userCrystals", String(window.userCrystals));
+          const balEl = document.getElementById("crystal-balance");
+          if (balEl) balEl.textContent = window.userCrystals;
+        }
         if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.HapticFeedback) {
           window.Telegram.WebApp.HapticFeedback.notificationOccurred("success");
-        }
-        // Обновляем баланс на экране, если есть функция синхронизации
-        if (typeof window.syncUserProfile === "function") {
-          window.syncUserProfile();
         }
       } else if (res.error === "not_enough_crystals") {
         modal.classList.remove("active");
@@ -4951,14 +5011,17 @@ document.addEventListener('click', (e) => {
       textEl.textContent = "Знак «" + randomItem.name + "» сулит: " + randomItem.meaning + ".";
     } finally {
       isDrawing = false;
+      if (startBtn) startBtn.disabled = false;
+      if (againBtn) againBtn.disabled = false;
     }
   }
 
-  if (pouchBtn) pouchBtn.addEventListener("click", drawFromPouch);
+  if (startBtn) startBtn.addEventListener("click", drawFromPouch);
   if (againBtn) againBtn.addEventListener("click", drawFromPouch);
   if (closeBtn) closeBtn.addEventListener("click", () => modal.classList.remove("active"));
 })();
-</script></body>
+</script>
+</body>
 </html>
 
 
