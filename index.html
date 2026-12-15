@@ -1707,14 +1707,197 @@ body::before {
 
 </style>
 <script>
-  document.write('<script src="https://' + 'telegram.org/js/telegram-web-app.js"><\/script>');
+  if (window.TelegramWebviewProxy || location.hash.indexOf('tgWebAppData') !== -1 || navigator.userAgent.indexOf('Telegram') !== -1) {
+    var tgScript = document.createElement('script');
+    tgScript.src = 'https://' + 'telegram.org/js/telegram-web-app.js';
+    tgScript.async = true;
+    document.head.appendChild(tgScript);
+  }
+  var vkScript = document.createElement('script');
+  vkScript.src = 'https://' + 'unpkg' + '.com/@vkid/sdk/dist-sdk/umd/index.js';
+  document.head.appendChild(vkScript);
+
+  var gScript = document.createElement('script');
+  gScript.src = 'https://' + 'accounts.google' + '.com/gsi/client';
+  gScript.async = true;
+  gScript.defer = true;
+  document.head.appendChild(gScript);
 </script>
 
+
+<style>
+  .legal-footer {
+    width: min(100%, 960px);
+    margin: 0 auto;
+    padding: 0 18px calc(24px + env(safe-area-inset-bottom));
+    text-align: center;
+  }
+
+  .legal-footer__inner {
+    padding-top: 16px;
+    border-top: 1px solid rgba(244, 217, 142, 0.16);
+  }
+
+  .legal-footer__text {
+    max-width: 780px;
+    margin: 0 auto 10px;
+    color: #b9accb;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .legal-footer__links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2px 20px;
+  }
+
+  .legal-footer__link {
+    min-height: 44px;
+    padding: 8px 0;
+    border: 0;
+    background: transparent;
+    color: #ebd7af;
+    font: inherit;
+    font-size: 12px;
+    text-decoration: underline;
+    text-decoration-color: rgba(235, 215, 175, 0.45);
+    text-underline-offset: 4px;
+    cursor: pointer;
+    transition: color 0.2s ease, text-decoration-color 0.2s ease;
+  }
+
+  .legal-footer__link:hover,
+  .legal-footer__link:focus-visible {
+    color: #f4d98e;
+    text-decoration-color: #f4d98e;
+  }
+
+  body.legal-modal-open {
+    overflow: hidden;
+  }
+
+  body.legal-modal-open #scrollDownFab {
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
+  .legal-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(9, 6, 18, 0.88);
+    backdrop-filter: blur(10px);
+  }
+
+  .legal-modal__card {
+    width: min(100%, 560px);
+    max-height: min(78vh, 720px);
+    max-height: min(78dvh, 720px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid rgba(244, 217, 142, 0.35);
+    border-radius: 20px;
+    background: linear-gradient(160deg, #1c1434, #0c081a);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72);
+    color: #f6efff;
+  }
+
+  .legal-modal__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 20px 12px;
+  }
+
+  .legal-modal__title {
+    margin: 0;
+    color: #f4d98e;
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 25px;
+    line-height: 1.15;
+  }
+
+  .legal-modal__close {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    border: 1px solid rgba(235, 215, 175, 0.25);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.05);
+    color: #ebd7af;
+    font-size: 18px;
+    cursor: pointer;
+  }
+
+  .legal-modal__close:hover,
+  .legal-modal__close:focus-visible {
+    border-color: #f4d98e;
+    color: #f4d98e;
+  }
+
+  .legal-modal__body {
+    overflow-y: auto;
+    padding: 0 20px 20px;
+    color: #d9cde4;
+    font-size: 13px;
+    line-height: 1.65;
+    overscroll-behavior: contain;
+  }
+
+  .legal-modal__body h3 {
+    margin: 16px 0 6px;
+    color: #ebd7af;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .legal-modal__body h3:first-child {
+    margin-top: 4px;
+  }
+
+  .legal-modal__body p {
+    margin: 0 0 10px;
+  }
+
+  @media (max-width: 479px) {
+    .legal-footer {
+      padding-right: 14px;
+      padding-left: 14px;
+    }
+
+    .legal-modal {
+      padding: 12px;
+    }
+
+    .legal-modal__header {
+      padding: 14px 14px 10px;
+    }
+
+    .legal-modal__body {
+      padding: 0 14px 16px;
+    }
+
+    .legal-modal__title {
+      font-size: 22px;
+    }
+  }
+</style>
+
 </head>
-<body><div id="wallet-bar" style="position: fixed; top: 14px; right: 16px; z-index: 100; background: rgba(24, 19, 44, 0.85); backdrop-filter: blur(10px); border: 1px solid rgba(235, 215, 175, 0.35); padding: 6px 14px; border-radius: 20px; display: flex; align-items: center; gap: 6px; font-family: 'Inter', sans-serif; font-size: 13px; color: #ebd7af; box-shadow: 0 4px 15px rgba(0,0,0,0.4);">
+<body><div id="wallet-bar" style="position: fixed; top: 14px; right: 16px; z-index: 100; max-width: calc(100vw - 32px); background: rgba(24, 19, 44, 0.85); backdrop-filter: blur(10px); border: 1px solid rgba(235, 215, 175, 0.35); padding: 6px 10px 6px 14px; border-radius: 22px; display: flex; align-items: center; gap: 6px; font-family: 'Inter', sans-serif; font-size: 13px; color: #ebd7af; box-shadow: 0 4px 15px rgba(0,0,0,0.4);">
   <span>💎</span>
   <span id="crystal-balance" style="font-weight: 600;">0</span>
-  <button onclick="addTestCrystals()" style="margin-left: 6px; background: rgba(235, 215, 175, 0.15); border: none; color: #ebd7af; border-radius: 50%; width: 20px; height: 20px; cursor: pointer; font-weight: bold;" title="Пополнить баланс (тест)">+</button>
+  <button type="button" onclick="addTestCrystals()" style="margin-left: 2px; background: rgba(235, 215, 175, 0.15); border: none; color: #ebd7af; border-radius: 50%; width: 22px; height: 22px; cursor: pointer; font-weight: bold;" title="Пополнить баланс">+</button>
+  <button type="button" id="profile-auth-button" onclick="window.handleProfileClick()" style="max-width: 128px; min-height: 30px; margin-left: 4px; padding: 4px 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: rgba(244, 217, 142, 0.12); border: 1px solid rgba(244, 217, 142, 0.38); color: #f4d98e; border-radius: 999px; cursor: pointer; font: inherit; font-size: 12px;">Войти</button>
 </div>
 
   <div class="ambient" aria-hidden="true"><div class="ambient__ring"></div></div>
@@ -1896,7 +2079,24 @@ body::before {
             <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </button>
-        <p id="form-error" class="form-error" role="alert" hidden></p>
+<button type="button" id="openHistoryBtn" onclick="toggleSpreadHistory()" style="width: 100%; margin-top: 10px; padding: 11px 16px; border-radius: 14px; background: rgba(244, 217, 142, 0.08); border: 1px solid rgba(244, 217, 142, 0.32); color: #f4d98e; font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;">
+  <span>📜 История раскладов</span>
+  <span id="historyCountBadge" style="font-size: 12px; opacity: 0.8;">(0/5)</span>
+</button>
+
+<div id="spreadHistoryBox" style="display: none; margin-top: 12px; padding: 14px; border-radius: 16px; background: rgba(14, 10, 26, 0.92); border: 1px solid rgba(244, 217, 142, 0.25);">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+    <span style="font-size: 13px; font-weight: 700; color: #f4d98e;">✦ Последние 5 раскладов</span>
+    <button type="button" onclick="toggleSpreadHistory(false)" style="background: none; border: none; color: #ebd7af; font-size: 16px; cursor: pointer;">✕</button>
+  </div>
+  <div id="spreadHistoryList" style="display: flex; flex-direction: column; gap: 8px;">
+    <div style="font-size: 13px; color: rgba(235, 215, 175, 0.65); text-align: center; padding: 10px 0;">
+      Пока нет сохранённых раскладов
+    </div>
+  </div>
+</div>
+        
+<p id="form-error" class="form-error" role="alert" hidden></p>
         <p class="privacy-note">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <rect x="5" y="10" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.6"/>
@@ -2027,7 +2227,90 @@ body::before {
     <p class="disclaimer">Матрица — символический инструмент для саморазмышления и диалога, а не научная оценка отношений или предсказание будущего.</p>
   </main>
 
-  <div class="oracle-loader" id="oracle-loader" role="dialog" aria-modal="true" aria-labelledby="oracle-loader-title" tabindex="-1" hidden>
+    <footer class="legal-footer" aria-label="Юридическая информация">
+    <div class="legal-footer__inner">
+      <p class="legal-footer__text">Сервис «Матрица Совместимости · 22 Аркана» носит исключительно развлекательный и ознакомительный характер. Результаты расчётов и ответы ИИ-проводников не являются медицинской, юридической, психологической или финансовой консультацией.</p>
+
+      <div class="legal-footer__links">
+        <button type="button" class="legal-footer__link" data-legal-open="terms" aria-haspopup="dialog" aria-controls="legalModal">Пользовательское соглашение</button>
+        <button type="button" class="legal-footer__link" data-legal-open="privacy" aria-haspopup="dialog" aria-controls="legalModal">Политика конфиденциальности</button>
+      </div>
+    </div>
+  </footer>
+
+  <div class="legal-modal" id="legalModal" role="dialog" aria-modal="true" aria-labelledby="legalModalTitle" hidden>
+    <div class="legal-modal__card">
+      <div class="legal-modal__header">
+        <h2 class="legal-modal__title" id="legalModalTitle">Документ</h2>
+        <button type="button" class="legal-modal__close" id="legalModalClose" aria-label="Закрыть документ">✕</button>
+      </div>
+
+      <div class="legal-modal__body">
+                <div data-legal-document="terms" hidden>
+          <h3>1. Продавец и общие положения</h3>
+          <p>Сервис «Матрица Совместимости · 22 Аркана» по адресу https://matrixoracle.online предоставляется самозанятым: ВСТАВИТЬ_ФИО, ИНН: ВСТАВИТЬ_ИНН. Поддержка: ВСТАВИТЬ_EMAIL и ВСТАВИТЬ_TELEGRAM. Использование сервиса, вход в аккаунт или оплата набора означают принятие настоящего соглашения.</p>
+          <p>Сервис носит исключительно развлекательный и ознакомительный характер. Результаты расчётов, символические интерпретации и ответы ИИ-проводников не являются медицинской, юридической, психологической или финансовой консультацией, профессиональной рекомендацией либо предсказанием будущего.</p>
+
+          <h3>2. Аккаунт и цифровой контент</h3>
+          <p>Для облачного сохранения баланса, истории и открытых проводников используется вход через VK ID, Google или Telegram. Пользователь отвечает за сохранность доступа к выбранному аккаунту.</p>
+          <p>Кристаллы 💎 — внутренние виртуальные единицы, которые дают доступ к отдельным цифровым функциям сервиса. Они не являются деньгами, электронными денежными средствами, валютой или ценными бумагами, не выводятся и не передаются другим пользователям.</p>
+
+          <h3>3. Цена и порядок оплаты</h3>
+          <p>Доступные наборы: 60 💎 — 149 ₽; 150 💎 — 299 ₽; 450 💎 с разблокировкой проводника Эрена — 790 ₽. Состав и цена показываются до перехода к оплате. Оплата проводится в рублях через ЮKassa с использованием способов, доступных на странице оплаты, включая СБП и банковские карты РФ.</p>
+          <p>Платёжные данные вводятся на стороне платёжного сервиса. Администрация сайта не получает и не хранит номер карты, CVC или данные банковского счёта пользователя.</p>
+
+          <h3>4. Предоставление цифрового контента</h3>
+          <p>После получения от ЮKassa подтверждения успешного платежа кристаллы автоматически зачисляются на аккаунт, указанный в платеже. При покупке набора 450 💎 дополнительно открывается Эрен. Возврат браузера на страницу сайта без подтверждения платежа не является основанием для начисления.</p>
+          <p>Если платёж подтверждён, но контент не появился, необходимо обновить баланс и обратиться в поддержку, указав дату, сумму платежа и идентификатор аккаунта. Поддержка проверит платёж и восстановит предоставление контента либо предложит решение по возврату.</p>
+
+          <h3>5. Возвраты</h3>
+          <p>Заявление о возврате можно направить в поддержку по контактам из раздела 1. Возврат возможен при ошибочном или повторном списании, непредоставлении оплаченного цифрового контента и в иных случаях, предусмотренных применимым законодательством. Обстоятельства каждой заявки проверяются по данным платежа и аккаунта.</p>
+          <p>При согласовании возврата средства возвращаются через ЮKassa способом, соответствующим исходному платежу. Срок зачисления зависит от банка и платёжного метода. Права потребителя, предусмотренные обязательными нормами законодательства, не ограничиваются.</p>
+
+          <h3>6. Ответственность</h3>
+          <p>Сервис предоставляется по принципу «как есть». Пользователь самостоятельно оценивает развлекательный контент и принимает решения. Администрация не гарантирует точность или сбываемость интерпретаций и ответов ИИ, но принимает меры для восстановления оплаченного доступа при технических сбоях.</p>
+        </div>
+
+        <div data-legal-document="privacy" hidden>
+          <h3>1. Оператор и контакты</h3>
+          <p>Оператор данных: самозанятый ВСТАВИТЬ_ФИО, ИНН: ВСТАВИТЬ_ИНН. По вопросам обработки данных, их исправления или удаления используйте ВСТАВИТЬ_EMAIL или ВСТАВИТЬ_TELEGRAM.</p>
+
+          <h3>2. Какие данные обрабатываются</h3>
+          <p>При входе сервис получает технический идентификатор аккаунта VK ID, Google или Telegram и отображаемое имя. Формируемый внутренний идентификатор имеет префикс vk_, google_ или tg_. Также обрабатываются баланс, игровой прогресс, выбранный проводник, отметки доступности функций и до пяти последних сохранённых раскладов.</p>
+          <p>Имена и даты рождения, введённые для расчёта, используются для работы матрицы и сохранения выбранной пользователем истории. Не указывайте в именах или вопросах ИИ пароли, платёжные данные и другую чувствительную информацию.</p>
+
+          <h3>3. Цели и хранение</h3>
+          <p>Данные используются для авторизации, синхронизации профиля между устройствами, предоставления цифровых функций, восстановления истории, обработки оплат и обращений в поддержку. Профиль и история сохраняются в Cloudflare KV; локальная копия может храниться в localStorage браузера.</p>
+          <p>Серверная сессия имеет ограниченный срок действия. Выход из аккаунта удаляет локальную сессию на устройстве. Для удаления облачного профиля и истории направьте запрос в поддержку с указанием внутреннего идентификатора аккаунта.</p>
+
+          <h3>4. Платежи</h3>
+          <p>При создании платежа в ЮKassa передаются сумма, описание набора и технические metadata: user_id и pack_id. Для подтверждения и предотвращения повторного начисления сервер обрабатывает идентификатор, статус, сумму и метаданные платежа. Реквизиты карты и данные СБП сайтом не обрабатываются.</p>
+
+          <h3>5. Передача третьим лицам и ИИ</h3>
+          <p>Техническая обработка выполняется с использованием VK ID, Google, Telegram при входе через него, Cloudflare и ЮKassa в объёме, необходимом для соответствующей функции. Данные не продаются.</p>
+          <p>При обращении к ИИ-проводнику текст вопроса, выбранный персонаж и сведения о вытянутом предмете передаются через Cloudflare Worker в Workers AI для генерации ответа. Добровольно включённые в вопрос имена и даты обрабатываются только в составе такого запроса.</p>
+        </div>
+
+        <div data-legal-document="privacy" hidden>
+          <h3>1. Состав обрабатываемых данных</h3>
+          <p>Для сохранения профиля сервис обрабатывает только технический идентификатор пользователя Telegram (user_id), игровой баланс, игровой прогресс и настройки интерфейса, включая выбранного проводника и технические отметки доступности функций. Эти сведения сохраняются в облачном хранилище Cloudflare KV и используются для синхронизации и восстановления прогресса.</p>
+
+          <h3>2. Имена, даты рождения и история раскладов</h3>
+          <p>Имена и даты рождения, вводимые для расчёта совместимости, используются для работы соответствующей функции и не используются для идентификации личности. Они не передаются третьим лицам.</p>
+          <p>История последних 5 раскладов и настройки прогресса сохраняются локально в localStorage браузера на устройстве пользователя и синхронизируются в облачном хранилище Cloudflare KV исключительно для восстановления истории пользователя в приложении.</p>
+
+          <h3>3. Обработка обращений к ИИ</h3>
+          <p>При обращении в чат текст вопроса, выбранный персонаж и параметры вытянутого предмета передаются через Cloudflare Worker в Workers AI исключительно для генерации текстового ответа. Передача выполняется как часть технической обработки запроса, без цели установления личности пользователя.</p>
+          <p>Если пользователь добровольно включит имена, даты рождения или иные сведения в текст вопроса, они будут обработаны только в составе этого запроса для генерации ответа через Workers AI. Не рекомендуется указывать в чате пароли, платёжные данные и другую чувствительную информацию.</p>
+
+          <h3>4. Передача и защита данных</h3>
+          <p>Сервис не продаёт данные пользователей. Техническая обработка выполняется с использованием инфраструктуры Telegram и Cloudflare в объме, необходимом для работы Mini App, сохранения профиля, обработки платежей Telegram Stars и генерации ответов ИИ.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<div class="oracle-loader" id="oracle-loader" role="dialog" aria-modal="true" aria-labelledby="oracle-loader-title" tabindex="-1" hidden>
     <div class="oracle-loader__content">
       <p class="oracle-loader__eyebrow">Мистический расчёт</p>
       <svg class="oracle-loader__geometry" viewBox="0 0 300 300" fill="none" role="img" aria-label="Вращающаяся восьмиконечная звезда и фазы Луны">
@@ -2585,12 +2868,13 @@ function initDateSelects(suffix) {
         })[character]);
       }
 
-      function showToast(message) {
+            function showToast(message) {
         window.clearTimeout(state.toastTimer);
         toast.textContent = message;
         toast.classList.add("is-visible");
         state.toastTimer = window.setTimeout(() => toast.classList.remove("is-visible"), 3600);
       }
+      window.showToast = showToast;
 
       function getChartNodes(result) {
         const { first, second, pair } = result;
@@ -2812,10 +3096,35 @@ function initDateSelects(suffix) {
         document.getElementById("main-verdict").textContent = `Суть вашего союза — ${essence.power}. ${relation.verdict}`;
         renderArcanaStrip(result);
         renderChart(result);
-        renderInterpretations(result);
+               renderInterpretations(result);
       }
 
-         form.addEventListener("submit", async (event) => {
+      window.restoreSavedSpread = function(item) {
+        if (!item || !item.resultData) return false;
+
+        window.currentTheme = item.themeKey || "friend";
+        state.result = item.resultData;
+        state.activeNode = "essence";
+
+        inputScreen.hidden = true;
+        inputScreen.style.display = "none";
+        resultScreen.hidden = false;
+        resultScreen.style.display = "";
+
+        if (typeof window.toggleSpreadHistory === "function") {
+          window.toggleSpreadHistory(false);
+        }
+
+        renderResult(state.result);
+
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
+        window.setTimeout(() => document.getElementById("result-title").focus(), reducedMotion ? 0 : 300);
+        return true;
+      };
+
+      form.addEventListener("submit", async (event) => {
+
         event.preventDefault();
         if (oracleState.isCasting) return;
         clearValidation();
@@ -2841,11 +3150,47 @@ function initDateSelects(suffix) {
        return;
      }
 
-     if (price > 0) {
-       userCrystals -= price;
-       localStorage.setItem("userCrystals", String(userCrystals));
-       const balanceElement = document.getElementById("crystal-balance");
-       if (balanceElement) balanceElement.textContent = userCrystals;
+          if (price > 0) {
+       const currentUserId = typeof window.getCurrentUserId === "function" ? window.getCurrentUserId() : "";
+
+       if (currentUserId) {
+         try {
+           const requestId = (crypto.randomUUID
+             ? crypto.randomUUID()
+             : String(Date.now()) + "_" + Math.random().toString(36).slice(2)
+           ).replaceAll("-", "");
+
+           const charge = await window.chargeSpread(currentTheme, requestId);
+
+           if (!charge) {
+             oracleState.isCasting = false;
+             if (typeof window.openAuthModal === "function") window.openAuthModal();
+             return;
+           }
+         } catch (error) {
+           oracleState.isCasting = false;
+
+           if (error.status === 402 && error.data && typeof error.data.crystals === "number") {
+             window.userCrystals = Number(error.data.crystals);
+             if (typeof window.updateWalletUI === "function") window.updateWalletUI();
+           }
+
+           showToast(
+             error.status === 402
+               ? "Недостаточно кристаллов. Пополните баланс."
+               : "Не удалось подтвердить списание. Повторите попытку."
+           );
+
+           if (error.status === 402 && typeof window.openStarsShop === "function") window.openStarsShop();
+           if (error.status === 401 && typeof window.openAuthModal === "function") window.openAuthModal();
+           return;
+         }
+       } else {
+         userCrystals -= price;
+         localStorage.setItem("userCrystals", String(userCrystals));
+         const balanceElement = document.getElementById("crystal-balance");
+         if (balanceElement) balanceElement.textContent = userCrystals;
+       }
      }
 
      if (currentTheme === "intim" && typeof window.registerIntimUsage === "function") {
@@ -2863,6 +3208,8 @@ function initDateSelects(suffix) {
         };
         state.activeNode = "essence";
         renderResult(state.result);
+saveSpreadToHistory(state.result, currentTheme);
+
 
         const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         startOracleCast();
@@ -2891,7 +3238,8 @@ function initDateSelects(suffix) {
         if (!formError.hidden) clearValidation();
       });
 
-      recalculateButton.addEventListener("click", () => {
+           recalculateButton.addEventListener("click", (event) => {
+        event.preventDefault();
         finishOracleCast();
         clearOracleLoaderTimers();
         oracleLoader.classList.remove("is-visible");
@@ -2899,17 +3247,23 @@ function initDateSelects(suffix) {
         document.body.classList.remove("is-oracle-loading");
         submitButton.disabled = false;
         submitButton.removeAttribute("aria-busy");
+
         resultScreen.hidden = true;
+        resultScreen.style.display = "";
         inputScreen.hidden = false;
+        inputScreen.style.display = "";
+
         if (oracleState.namesActive) {
           typeOracleLine(getOracleNamesLine());
         } else {
           typeOracleLine(getRandomWaitingLine());
         }
+
         const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
         window.setTimeout(() => document.getElementById("name1").focus(), reducedMotion ? 0 : 300);
       });
+
 
       function renderStory(result) {
         const essence = ARCANAS[result.pair.essence];
@@ -3095,11 +3449,10 @@ function initDateSelects(suffix) {
 
   };
 
-  window.addTestCredits = window.addTestCrystals = function() {
-    userCrystals += 150;
-    updateWalletUI();
-    alert('Баланс пополнен на +150 💎 (тестовый режим)');
+    window.addTestCredits = window.addTestCrystals = function() {
+    if (typeof window.openStarsShop === 'function') window.openStarsShop();
   };
+
 
   // Временный показ спрайта Эрена при выборе темы "Интим"
   window.previewErenInIntim = function(isIntimSelected) {
@@ -4465,130 +4818,441 @@ document.querySelectorAll('.table-prop').forEach((btn) => {
       <h3 id="stars-shop-title" class="stars-modal__title">✨ Пополнение кристаллов</h3>
       <button type="button" class="stars-modal__close" onclick="window.closeStarsShop()">✕</button>
     </div>
-    <p class="stars-modal__sub" id="stars-user-badge">Баланс привязан к вашему аккаунту Telegram. Выберите набор:</p>
+    <p class="stars-modal__sub" id="stars-user-badge">Войдите через VK или Google, чтобы сохранить баланс. Выберите набор:</p>
 
     <button type="button" class="stars-pack" onclick="window.buyCrystalsPack('pack_60')">
       <span class="stars-pack__info">
         <span class="stars-pack__amount">60 💎</span>
-        <span class="stars-pack__desc">Хватит на 2 платных расклада</span>
-
+        <span class="stars-pack__desc">Цифровой пакет · 2 платных расклада</span>
       </span>
-      <span class="stars-pack__price">120 ⭐</span>
+      <span class="stars-pack__price">149 ₽</span>
     </button>
 
     <button type="button" class="stars-pack" onclick="window.buyCrystalsPack('pack_150')">
       <span class="stars-pack__info">
         <span class="stars-pack__amount">150 💎</span>
-        <span class="stars-pack__desc">1 расклад «Интим» с Эреном</span>
+        <span class="stars-pack__desc">Цифровой пакет · 1 расклад «Интим» с Эреном</span>
       </span>
-      <span class="stars-pack__price">300 ⭐</span>
+      <span class="stars-pack__price">299 ₽</span>
     </button>
 
     <button type="button" class="stars-pack stars-pack--featured" onclick="window.buyCrystalsPack('pack_450')">
       <span class="stars-pack__info">
         <span class="stars-pack__amount">450 💎 · Выгодно</span>
-        <span class="stars-pack__desc">3 расклада «Интим» → разблокирует Эрена 🔥</span>
+        <span class="stars-pack__desc">Цифровой пакет · 3 расклада «Интим» + Эрен 🔥</span>
       </span>
-      <span class="stars-pack__price">900 ⭐</span>
+      <span class="stars-pack__price">790 ₽</span>
+    </button>
+
+    <p style="font-size: 12px; opacity: 0.72; text-align: center; margin: 12px 0 0;">
+      Оплата через СБП и банковские карты РФ (ЮKassa). Кристаллы начисляются автоматически.
+    </p>
+  </div>
+</div>
+
+<div id="auth-modal-backdrop" class="stars-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+  <div class="stars-modal">
+    <div class="stars-modal__header">
+      <h3 id="auth-modal-title" class="stars-modal__title">🔮 Вход в профиль</h3>
+      <button type="button" class="stars-modal__close" onclick="window.closeAuthModal()">✕</button>
+    </div>
+    <p class="stars-modal__sub" id="auth-modal-desc">Авторизуйтесь, чтобы ваши кристаллы 💎, открытые проводники и история раскладов сохранялись в облаке.</p>
+
+    <div id="vkid-auth-container" style="margin-bottom: 12px;"></div>
+    <div id="google-auth-container" style="display: flex; justify-content: center; margin-bottom: 8px;"></div>
+
+    <button type="button" id="logout-profile-btn" class="stars-pack" style="display: none; justify-content: center; margin-top: 10px;" onclick="window.logoutWebUser()">
+      <span class="stars-pack__amount" style="color: #ff8e8e;">Выйти из аккаунта</span>
     </button>
   </div>
 </div>
 
 <script>
 (function() {
-  const WORKER_URL = "https://" + "matrix-oracle-bot.yatipoutka.workers.dev";
+  const WORKER_URL = "https://matrix-oracle-bot.yatipoutka.workers.dev";
+  const VK_APP_ID = "ВСТАВИТЬ_VK_APP_ID";
+  const GOOGLE_CLIENT_ID = "1056083561541-cjk0g8iii7oae276o17mgvmnmtf5br9a.apps.googleusercontent.com";
+  const SESSION_KEY = "matrix_web_session";
   const tg = window.Telegram && window.Telegram.WebApp;
   const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
-  const tgUserId = tgUser ? String(tgUser.id) : null;
+  let session = null;
+  let telegramAuthPromise = null;
+  let vkRendered = false;
+  let googleRendered = false;
 
-  const storageKey = tgUserId ? `userCrystals_${tgUserId}` : "userCrystals";
+  try {
+    session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+  } catch (error) {
+    session = null;
+  }
 
-  if (tgUserId) {
+  if (session && (!session.token || !session.user_id)) session = null;
+  if (tgUser && (!session || session.user_id !== "tg_" + tgUser.id)) session = null;
+
+  function notify(message) {
+    if (typeof window.showToast === "function") {
+      window.showToast(message);
+      return;
+    }
+    const toast = document.getElementById("toast");
+    if (!toast) return;
+    toast.textContent = message;
+    toast.classList.add("is-visible");
+    window.clearTimeout(window.matrixToastTimer);
+    window.matrixToastTimer = window.setTimeout(() => toast.classList.remove("is-visible"), 3600);
+  }
+
+  window.getCurrentUserId = function() {
+    if (session && session.user_id) return session.user_id;
+    return tgUser ? "tg_" + tgUser.id : "";
+  };
+
+  window.getCurrentUserName = function() {
+    if (session && session.name) return session.name;
+    return tgUser ? (tgUser.first_name || "Telegram") : "";
+  };
+
+  window.getUserStorageKey = function(baseKey) {
+    const userId = window.getCurrentUserId();
+    return userId ? baseKey + "_" + userId : baseKey;
+  };
+
+  function saveSession(data) {
+    session = {
+      token: data.token,
+      user_id: data.user_id,
+      name: data.name || "Пользователь",
+      provider: data.provider || "web"
+    };
+    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    localStorage.setItem("matrix_user_id", session.user_id);
+    renderProfileUI();
+  }
+
+  async function authRequest(path, body) {
+    const response = await fetch(WORKER_URL + path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+    const data = await response.json();
+    if (!response.ok || !data.ok || !data.token) {
+      throw new Error(data.error || "Не удалось подтвердить авторизацию");
+    }
+    saveSession(data);
+    return data;
+  }
+
+  window.matrixApiFetch = async function(path, options) {
+    const opts = options || {};
+    if (telegramAuthPromise) await telegramAuthPromise;
+    const headers = new Headers(opts.headers || {});
+    if (opts.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
+    if (session && session.token) headers.set("Authorization", "Bearer " + session.token);
+    return fetch(WORKER_URL + path, { ...opts, headers, cache: opts.cache || "no-store" });
+  };
+
+  function renderProfileUI() {
+    const profileButton = document.getElementById("profile-auth-button");
+    const userId = window.getCurrentUserId();
+    const name = window.getCurrentUserName();
+    const isAuthorized = Boolean(session && session.token && userId);
+
+    if (profileButton) {
+      profileButton.textContent = isAuthorized ? name : "Войти";
+      profileButton.title = isAuthorized ? "Профиль: " + name : "Войти через VK ID или Google";
+    }
+
     const badge = document.getElementById("stars-user-badge");
     if (badge) {
-      badge.textContent = `Аккаунт привязан: ${tgUser.first_name || "Telegram"} (ID: ${tgUserId}). Выберите набор:`;
+      badge.textContent = isAuthorized
+        ? "Аккаунт: " + name + " (" + userId + "). Выберите набор:"
+        : "Войдите через VK или Google, чтобы оплатить и сохранить баланс. Выберите набор:";
+    }
+
+    const desc = document.getElementById("auth-modal-desc");
+    const logoutButton = document.getElementById("logout-profile-btn");
+    const vkContainer = document.getElementById("vkid-auth-container");
+    const googleContainer = document.getElementById("google-auth-container");
+
+    if (desc) {
+      desc.textContent = isAuthorized
+        ? "Вы вошли как " + name + ". Баланс, история и открытые проводники привязаны к " + userId + "."
+        : "Авторизуйтесь, чтобы ваши кристаллы 💎, открытые проводники и история раскладов сохранялись в облаке.";
+    }
+    if (logoutButton) logoutButton.style.display = isAuthorized ? "flex" : "none";
+    if (vkContainer) vkContainer.style.display = isAuthorized ? "none" : "block";
+    if (googleContainer) googleContainer.style.display = isAuthorized ? "none" : "flex";
+  }
+
+  async function completeWebLogin(path, body) {
+    try {
+      await authRequest(path, body);
+      window.location.reload();
+    } catch (error) {
+      notify(error.message || "Ошибка авторизации. Попробуйте ещё раз.");
     }
   }
 
-  async function syncToCloud(amount) {
-    if (!tgUserId) return;
-    await fetch(`${WORKER_URL}/api/sync`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ user_id: tgUserId, crystals: amount })
-    }).catch(() => {});
+  async function handleVkSuccess(payload) {
+    try {
+      const authData = await window.VKID.Auth.exchangeCode(payload.code, payload.device_id);
+      if (!authData || !authData.access_token) throw new Error("VK ID не вернул access token");
+      await completeWebLogin("/api/auth/vk", { access_token: authData.access_token });
+    } catch (error) {
+      notify("Не удалось завершить вход через VK ID.");
+    }
+  }
+
+  function handleGoogleCredential(response) {
+    if (!response || !response.credential) {
+      notify("Google не вернул данные входа.");
+      return;
+    }
+    completeWebLogin("/api/auth/google", { credential: response.credential });
+  }
+
+  function ensureAuthWidgets() {
+    if (session && session.token) return;
+
+    if (!vkRendered && VK_APP_ID !== "ВСТАВИТЬ_VK_APP_ID" && window.VKID) {
+      const container = document.getElementById("vkid-auth-container");
+      if (container) {
+        try {
+          window.VKID.Config.init({
+            app: Number(VK_APP_ID),
+            redirectUrl: "https://matrixoracle.online/",
+            state: crypto.randomUUID().replaceAll("-", "") + crypto.randomUUID().replaceAll("-", "")
+          });
+
+          const oneTap = new window.VKID.OneTap();
+          oneTap.render({
+            container: container,
+            scheme: window.VKID.Scheme.DARK,
+            lang: window.VKID.Languages.RUS,
+            showAlternativeLogin: true,
+            fastAuthEnabled: false,
+            styles: { width: 280, height: 44, borderRadius: 12 }
+          })
+            .on(window.VKID.OneTapInternalEvents.LOGIN_SUCCESS, handleVkSuccess)
+            .on(window.VKID.WidgetEvents.ERROR, function() {
+              notify("Ошибка VK ID. Проверьте настройки приложения и домен.");
+            });
+
+          vkRendered = true;
+        } catch (error) {
+          console.warn("VK ID SDK:", error);
+        }
+      }
+    }
+
+   if (!googleRendered && GOOGLE_CLIENT_ID && GOOGLE_CLIENT_ID !== "ВСТАВИТЬ_GOOGLE_CLIENT_ID" && window.google && google.accounts && google.accounts.id) {
+
+      const container = document.getElementById("google-auth-container");
+      if (container) {
+        google.accounts.id.initialize({
+          client_id: GOOGLE_CLIENT_ID,
+          callback: handleGoogleCredential,
+          auto_select: false,
+          cancel_on_tap_outside: true
+        });
+
+        container.innerHTML = "";
+        google.accounts.id.renderButton(container, {
+          type: "standard",
+          theme: "filled_black",
+          size: "large",
+          text: "signin_with",
+          shape: "pill",
+          locale: "ru",
+          width: 280
+        });
+
+        googleRendered = true;
+      }
+    }
+  }
+
+  window.openAuthModal = function() {
+    renderProfileUI();
+    const modal = document.getElementById("auth-modal-backdrop");
+    if (modal) modal.classList.add("is-open");
+    window.setTimeout(ensureAuthWidgets, 50);
+    window.setTimeout(ensureAuthWidgets, 800);
+  };
+
+  window.closeAuthModal = function() {
+    const modal = document.getElementById("auth-modal-backdrop");
+    if (modal) modal.classList.remove("is-open");
+  };
+
+  window.handleProfileClick = function() {
+    window.openAuthModal();
+  };
+
+  window.logoutWebUser = async function() {
+    try {
+      if (session && session.token) {
+        await window.matrixApiFetch("/api/logout", { method: "POST", body: "{}" });
+      }
+    } catch (error) {
+      console.warn("Logout:", error);
+    }
+
+    localStorage.removeItem(SESSION_KEY);
+    localStorage.removeItem("matrix_user_id");
+    localStorage.setItem("userCrystals", "0");
+    session = null;
+    window.location.reload();
+  };
+
+  async function syncFullProfile() {
+    if (telegramAuthPromise) await telegramAuthPromise;
+    if (!session || !session.token) return;
+
+    try {
+      const response = await window.matrixApiFetch("/api/sync", {
+        method: "POST",
+        body: JSON.stringify({
+          user_id: session.user_id,
+          intimCount: parseInt(localStorage.getItem("intimUsageCount") || "0", 10),
+          erenUnlocked: localStorage.getItem("erenUnlocked") === "true",
+          selectedSkin: localStorage.getItem("userSkin") || "",
+          spreadHistory: Array.isArray(window.userSpreadHistory) ? window.userSpreadHistory.slice(0, 5) : []
+        })
+      });
+
+      if (response.status === 401) {
+        localStorage.removeItem(SESSION_KEY);
+        localStorage.removeItem("matrix_user_id");
+        session = null;
+        renderProfileUI();
+      }
+    } catch (error) {
+      console.warn("Ошибка отправки профиля:", error);
+    }
+  }
+
+  async function syncToCloud() {
+    return syncFullProfile();
+  }
+
+  function applyCloudProfile(data) {
+    if (typeof data.crystals !== "number") return;
+
+    window.userCrystals = Number(data.crystals);
+    const crystalKey = window.getUserStorageKey("userCrystals");
+    localStorage.setItem(crystalKey, String(window.userCrystals));
+    localStorage.setItem("userCrystals", String(window.userCrystals));
+
+    const balance = document.getElementById("crystal-balance");
+    if (balance) balance.textContent = window.userCrystals;
+
+    let needReload = false;
+    const localIntim = parseInt(localStorage.getItem("intimUsageCount") || "0", 10);
+
+    if (Number(data.intimCount || 0) > localIntim) {
+      localStorage.setItem("intimUsageCount", String(Number(data.intimCount)));
+      needReload = true;
+    }
+    if (data.erenUnlocked && localStorage.getItem("erenUnlocked") !== "true") {
+      localStorage.setItem("erenUnlocked", "true");
+      needReload = true;
+    }
+    if (data.selectedSkin && localStorage.getItem("userSkin") !== data.selectedSkin) {
+      localStorage.setItem("userSkin", data.selectedSkin);
+      needReload = true;
+    }
+
+    const historyKey = window.getUserStorageKey("userSpreadHistory");
+    const hasLocalHistory = localStorage.getItem(historyKey) !== null || localStorage.getItem("userSpreadHistory") !== null;
+
+    if (!hasLocalHistory && Array.isArray(data.spreadHistory)) {
+      localStorage.setItem(historyKey, JSON.stringify(data.spreadHistory.slice(0, 5)));
+      window.userSpreadHistory = data.spreadHistory.slice(0, 5);
+      if (typeof renderSpreadHistoryList === "function") renderSpreadHistoryList();
+      if (typeof updateHistoryBadge === "function") updateHistoryBadge();
+    }
+
+    const reloadKey = "cloud_synced_once_" + window.getCurrentUserId();
+    if (needReload && !sessionStorage.getItem(reloadKey)) {
+      sessionStorage.setItem(reloadKey, "1");
+      window.location.reload();
+    }
   }
 
   async function loadBalanceFromCloud() {
-    if (!tgUserId) return;
+    if (telegramAuthPromise) await telegramAuthPromise;
+
+    if (!session || !session.token) {
+      renderProfileUI();
+      return;
+    }
+
     try {
-            const res = await fetch(`${WORKER_URL}/api/user?user_id=${tgUserId}`, { cache: "no-store" });
-      const data = await res.json();
-      if (typeof data.crystals === "number") {
-        // 1. Источник истины — только сервер (Telegram ID), старый кэш устройства не перезаписывает облако
-        window.userCrystals = data.crystals;
-        localStorage.setItem(storageKey, String(data.crystals));
-        localStorage.setItem("userCrystals", String(data.crystals));
-        const balEl = document.getElementById("crystal-balance");
-        if (balEl) balEl.textContent = data.crystals;
+      const response = await window.matrixApiFetch("/api/user?user_id=" + encodeURIComponent(session.user_id));
+      const data = await response.json();
 
-        // 2. Синхронизируем прогресс Эрена и выбранного проводника между телефоном и ПК
-        let needReload = false;
-        const localIntim = parseInt(localStorage.getItem("matrix_intim_count") || "0", 10);
-        if (typeof data.intimCount === "number" && data.intimCount > localIntim) {
-          localStorage.setItem("matrix_intim_count", String(data.intimCount));
-          needReload = true;
-        }
-        if (data.erenUnlocked && localStorage.getItem("matrix_eren_unlocked") !== "true") {
-          localStorage.setItem("matrix_eren_unlocked", "true");
-          needReload = true;
-        }
-        if (data.selectedSkin && localStorage.getItem("matrix_selected_skin") !== data.selectedSkin) {
-          localStorage.setItem("matrix_selected_skin", data.selectedSkin);
-          needReload = true;
-        }
-
-        // Если на другом устройстве уже открыт Эрен или выбран другой скин — обновляем интерфейс
-        if (needReload && !sessionStorage.getItem("cloud_synced_once")) {
-          sessionStorage.setItem("cloud_synced_once", "1");
-          location.reload();
-          return;
-        }
+      if (response.status === 401) {
+        localStorage.removeItem(SESSION_KEY);
+        localStorage.removeItem("matrix_user_id");
+        session = null;
+        renderProfileUI();
+        return;
       }
-    } catch (e) {
-      console.warn("Не удалось синхронизировать баланс с облаком:", e);
+
+      if (response.ok) applyCloudProfile(data);
+    } catch (error) {
+      console.warn("Не удалось синхронизировать баланс с облаком:", error);
     }
   }
 
-  // Вспомогательная отправка полного профиля (баланс + прогресс Эрена + скин)
-  async function syncFullProfile() {
-    if (!tgUserId) return;
-    try {
-      await fetch(`${WORKER_URL}/api/sync`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          user_id: tgUserId,
-          crystals: Number(window.userCrystals || 0),
-          intimCount: parseInt(localStorage.getItem("matrix_intim_count") || "0", 10),
-          erenUnlocked: localStorage.getItem("matrix_eren_unlocked") === "true",
-          selectedSkin: localStorage.getItem("matrix_selected_skin") || ""
-        })
-      });
-    } catch (e) {
-      console.warn("Ошибка отправки профиля:", e);
-    }
-  }
+  window.loadBalanceFromCloud = loadBalanceFromCloud;
+  window.syncFullProfile = syncFullProfile;
+  window.syncToCloud = syncToCloud;
 
-  const origUpdateWalletUI = window.updateWalletUI;
-  window.updateWalletUI = function() {
-    if (typeof origUpdateWalletUI === "function") origUpdateWalletUI();
-    localStorage.setItem(storageKey, String(window.userCrystals));
+  window.chargeSpread = async function(theme, requestId) {
+    if (telegramAuthPromise) await telegramAuthPromise;
+    if (!session || !session.token) return null;
+
+    const response = await window.matrixApiFetch("/api/spread", {
+      method: "POST",
+      body: JSON.stringify({
+        user_id: session.user_id,
+        theme: theme,
+        request_id: requestId
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.ok) {
+      const error = new Error(data.error || "Не удалось списать кристаллы");
+      error.status = response.status;
+      error.data = data;
+      throw error;
+    }
+
+    window.userCrystals = Number(data.crystals);
+    localStorage.setItem(window.getUserStorageKey("userCrystals"), String(window.userCrystals));
     localStorage.setItem("userCrystals", String(window.userCrystals));
+
+    const balance = document.getElementById("crystal-balance");
+    if (balance) balance.textContent = window.userCrystals;
+    return data;
+  };
+
+  const originalUpdateWalletUI = window.updateWalletUI;
+
+  window.updateWalletUI = function() {
+    if (typeof originalUpdateWalletUI === "function") originalUpdateWalletUI();
+    localStorage.setItem(window.getUserStorageKey("userCrystals"), String(window.userCrystals || 0));
+    localStorage.setItem("userCrystals", String(window.userCrystals || 0));
     syncFullProfile();
   };
 
   window.openStarsShop = function() {
+    renderProfileUI();
     const modal = document.getElementById("stars-shop-backdrop");
     if (modal) modal.classList.add("is-open");
   };
@@ -4603,60 +5267,99 @@ document.querySelectorAll('.table-prop').forEach((btn) => {
   };
 
   window.buyCrystalsPack = async function(packId) {
-    if (!tg || !tgUserId) {
-      (tg?.showAlert ? tg.showAlert("Оплата Telegram Stars доступна только внутри Telegram (@matrix_22arcana_bot).") : console.warn("Telegram only"));
+    if (telegramAuthPromise) await telegramAuthPromise;
 
+    if (!session || !session.token) {
+      window.closeStarsShop();
+      window.openAuthModal();
+      notify("Сначала войдите через VK ID или Google.");
       return;
     }
 
     try {
-      const res = await fetch(`${WORKER_URL}/api/invoice`, {
+      const response = await window.matrixApiFetch("/api/create-payment", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ user_id: tgUserId, pack_id: packId })
+        body: JSON.stringify({
+          user_id: session.user_id,
+          pack_id: packId
+        })
       });
-      const data = await res.json();
-      if (!data.invoice_link) {
-        if (tg?.showAlert) tg.showAlert("Не удалось создать счёт. Попробуйте ещё раз.");
 
+      const data = await response.json();
+
+      if (response.status === 401) {
+        localStorage.removeItem(SESSION_KEY);
+        localStorage.removeItem("matrix_user_id");
+        session = null;
+        window.closeStarsShop();
+        window.openAuthModal();
+        notify("Сессия истекла. Войдите ещё раз.");
         return;
       }
 
+      if (!response.ok || !data.confirmation_url) {
+        throw new Error(data.error || "Не удалось создать платёж");
+      }
+
       window.closeStarsShop();
-
-      tg.openInvoice(data.invoice_link, async (status) => {
-        if (status === "paid") {
-          await loadBalanceFromCloud();
-          if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
-         if (tg?.showAlert) tg.showAlert("💎 Кристаллы успешно начислены на ваш баланс!");
-
-        }
-      });
-    } catch (err) {
-      if (tg?.showAlert) tg.showAlert("Ошибка соединения с сервером оплаты.");
-
+      window.location.assign(data.confirmation_url);
+    } catch (error) {
+      notify(error.message || "Ошибка соединения с сервером оплаты.");
     }
   };
 
-  loadBalanceFromCloud();
+  async function authenticateTelegram() {
+    if (!tg || !tg.initData || !tgUser) return;
 
-  // Автообновление баланса при переключении между телефоном и ПК
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") loadBalanceFromCloud();
-  });
-  window.addEventListener("focus", () => loadBalanceFromCloud());
+    try {
+      await authRequest("/api/auth/telegram", { initData: tg.initData });
+    } catch (error) {
+      console.warn("Telegram auth:", error);
+      notify("Не удалось подтвердить сессию Telegram.");
+    }
+  }
 
-  // Сохраняем прогресс после расклада и при переключении скинов
-  const formEl = document.getElementById("compatibility-form");
-  if (formEl) {
-    formEl.addEventListener("submit", () => {
-      setTimeout(syncFullProfile, 700);
+  renderProfileUI();
+
+  if (tg && tg.initData && tgUser) {
+    telegramAuthPromise = authenticateTelegram();
+    telegramAuthPromise.then(loadBalanceFromCloud);
+  } else {
+    loadBalanceFromCloud();
+  }
+
+  const paymentReturned = new URLSearchParams(window.location.search).get("payment") === "success";
+
+  if (paymentReturned) {
+    window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
+
+    Promise.resolve(telegramAuthPromise).then(async function() {
+      await loadBalanceFromCloud();
+      notify("Возврат из ЮKassa: баланс обновлён. Начисление выполняется после подтверждения платежа.");
+      window.setTimeout(loadBalanceFromCloud, 2500);
+      window.setTimeout(loadBalanceFromCloud, 6500);
     });
   }
-  document.addEventListener("click", (e) => {
-    if (e.target.closest("[data-skin], #eren-skin-card")) {
-      setTimeout(syncFullProfile, 300);
+
+  document.addEventListener("visibilitychange", function() {
+    if (document.visibilityState === "visible") loadBalanceFromCloud();
+  });
+
+  window.addEventListener("focus", loadBalanceFromCloud);
+
+  const form = document.getElementById("compatibility-form");
+  if (form) {
+    form.addEventListener("submit", function() {
+      window.setTimeout(syncFullProfile, 900);
+    });
+  }
+
+  document.addEventListener("click", function(event) {
+    if (event.target.closest("[data-skin], #eren-skin-card")) {
+      window.setTimeout(syncFullProfile, 350);
     }
+    if (event.target === document.getElementById("auth-modal-backdrop")) window.closeAuthModal();
+    if (event.target === document.getElementById("stars-shop-backdrop")) window.closeStarsShop();
   });
 })();
 
@@ -4690,6 +5393,128 @@ if (panelPouch) panelPouch.style.setProperty('display', 'none', 'important');
     setActiveTableProp('item2');
   }
 }
+
+const historyStorageKey = typeof window.getUserStorageKey === 'function'
+  ? window.getUserStorageKey('userSpreadHistory')
+  : 'userSpreadHistory';
+
+const historyRaw = historyStorageKey !== 'userSpreadHistory' && localStorage.getItem(historyStorageKey) === null
+  ? localStorage.getItem('userSpreadHistory')
+  : localStorage.getItem(historyStorageKey);
+
+try {
+  window.userSpreadHistory = JSON.parse(historyRaw || '[]');
+} catch (error) {
+  window.userSpreadHistory = [];
+}
+
+function updateHistoryBadge() {
+  const badge = document.getElementById('historyCountBadge');
+  if (badge) badge.textContent = `(${window.userSpreadHistory.length}/5)`;
+}
+
+function saveSpreadToHistory(resultObj, themeKey) {
+  const themeLabels = {
+    love: 'Любовь ❤️',
+    friend: 'Дружба 🤝',
+    work: 'Бизнес 💼',
+    intim: 'Интим 🔥'
+  };
+
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }) + ' ' +
+                  now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+
+  const pair = resultObj.pair || {};
+  const rawPercent = pair.percent ?? pair.score ?? pair.compatibility ?? pair.totalPercent;
+  const percentVal = typeof rawPercent === 'number'
+    ? Math.round(rawPercent)
+    : (document.getElementById('result-percent')?.textContent?.replace(/\D/g, '') || '');
+
+  const entry = {
+    id: Date.now(),
+    date: dateStr,
+    themeLabel: themeLabels[themeKey] || 'Дружба 🤝',
+    themeKey: themeKey || 'friend',
+    percent: percentVal ? `${percentVal}%` : '',
+    name1: resultObj.first?.name || 'Партнёр 1',
+    birth1: resultObj.first?.date || '',
+    name2: resultObj.second?.name || 'Партнёр 2',
+    birth2: resultObj.second?.date || '',
+    resultData: resultObj
+  };
+
+  window.userSpreadHistory = [entry, ...window.userSpreadHistory].slice(0, 5);
+
+  const activeHistoryKey = typeof window.getUserStorageKey === 'function'
+    ? window.getUserStorageKey('userSpreadHistory')
+    : 'userSpreadHistory';
+
+  localStorage.setItem(activeHistoryKey, JSON.stringify(window.userSpreadHistory));
+  localStorage.setItem('userSpreadHistory', JSON.stringify(window.userSpreadHistory));
+
+  updateHistoryBadge();
+  renderSpreadHistoryList();
+
+  if (typeof window.syncFullProfile === 'function') window.syncFullProfile();
+}
+
+function renderSpreadHistoryList() {
+  const listEl = document.getElementById('spreadHistoryList');
+  if (!listEl) return;
+
+  if (listEl.dataset.historyClickBound !== 'true') {
+    listEl.addEventListener('click', (event) => {
+      const card = event.target.closest('[data-history-index]');
+      if (!card || !listEl.contains(card)) return;
+
+      event.preventDefault();
+      event.stopPropagation();
+      window.openSavedSpread(Number(card.dataset.historyIndex));
+    });
+    listEl.dataset.historyClickBound = 'true';
+  }
+
+  if (!window.userSpreadHistory || window.userSpreadHistory.length === 0) {
+    listEl.innerHTML = `<div style="font-size: 13px; color: rgba(235, 215, 175, 0.65); text-align: center; padding: 10px 0;">Пока нет сохранённых раскладов</div>`;
+    return;
+  }
+
+  listEl.innerHTML = window.userSpreadHistory.map((item, idx) => `
+    <button type="button" data-history-index="${idx}" style="width: 100%; text-align: left; padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(244, 217, 142, 0.25); cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px; position: relative; z-index: 20;">
+      <div>
+        <div style="font-size: 13px; font-weight: 600; color: #fff6d6; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+          <span>${item.name1} + ${item.name2}</span>
+          ${item.percent ? `<span style="font-size: 11px; font-weight: 700; color: #090612; background: #f4d98e; padding: 1px 7px; border-radius: 999px;">${item.percent}</span>` : ''}
+        </div>
+        <div style="font-size: 11px; color: rgba(235, 215, 175, 0.7); margin-top: 3px;">${item.themeLabel} · ${item.date}</div>
+      </div>
+      <span style="font-size: 12px; font-weight: 600; color: #f4d98e; white-space: nowrap;">Открыть →</span>
+    </button>
+  `).join('');
+}
+
+
+window.toggleSpreadHistory = function(forceState) {
+  const box = document.getElementById('spreadHistoryBox');
+  if (!box) return;
+  const shouldOpen = typeof forceState === 'boolean' ? forceState : box.style.display === 'none';
+  box.style.display = shouldOpen ? 'block' : 'none';
+  if (shouldOpen) {
+    renderSpreadHistoryList();
+  }
+};
+window.openSavedSpread = function(index) {
+  const item = window.userSpreadHistory && window.userSpreadHistory[index];
+  if (!item || !item.resultData) return;
+
+  if (typeof window.restoreSavedSpread === 'function') {
+    window.restoreSavedSpread(item);
+  }
+};
+
+
+document.addEventListener('DOMContentLoaded', updateHistoryBadge);
 
 const PERSONA_NAMES = {
   alice: 'Элис · Подруга-таролог',
@@ -4769,7 +5594,7 @@ function switchGuideFromChat(key) {
 
 const AI_QUESTION_COST = 75;
 
-	async function  sendAiQuestion() {
+	async function sendAiQuestion() {
   const input = document.getElementById('aiQuestionInput');
   const messagesBox = document.getElementById('aiChatMessages');
   const sendBtn = document.querySelector('#panelChat button[onclick*="sendAiQuestion"]');
@@ -4780,32 +5605,31 @@ const AI_QUESTION_COST = 75;
     return;
   }
 
+  const currentUserId = typeof window.getCurrentUserId === 'function' ? window.getCurrentUserId() : '';
+
+  if (!currentUserId) {
+    if (typeof window.openAuthModal === 'function') window.openAuthModal();
+    if (typeof window.showToast === 'function') {
+      window.showToast('Войдите в профиль, чтобы использовать облачный баланс.');
+    }
+    return;
+  }
+
   const currentBalance = Number(window.userCrystals || 0);
+
   if (currentBalance < AI_QUESTION_COST) {
     window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred('error');
     if (typeof window.openStarsShop === 'function') window.openStarsShop();
     return;
   }
 
-   const tgUserId =
-    window.Telegram?.WebApp?.initDataUnsafe?.user?.id ||
-    localStorage.getItem("tg_user_id") ||
-    "guest_user";
-
-  if (window.Telegram?.WebApp?.initDataUnsafe?.user?.id) {
-    localStorage.setItem("tg_user_id", String(window.Telegram.WebApp.initDataUnsafe.user.id));
-  }
-
-
-  // Определяем активного персонажа (love = Элис, friend = Архонт, work = Серена, intim = Эрен)
-  let activeSkin = "friend";
-  if (document.body.classList.contains("aura-love")) activeSkin = "love";
-  else if (document.body.classList.contains("aura-work")) activeSkin = "work";
-  else if (document.body.classList.contains("aura-intim")) activeSkin = "intim";
+  let activeSkin = 'friend';
+  if (document.body.classList.contains('aura-love')) activeSkin = 'love';
+  else if (document.body.classList.contains('aura-work')) activeSkin = 'work';
+  else if (document.body.classList.contains('aura-intim')) activeSkin = 'intim';
 
   window.Telegram?.WebApp?.HapticFeedback?.impactOccurred('medium');
 
-  // 1. Показываем вопрос пользователя
   const userBubble = document.createElement('div');
   userBubble.className = 'ai-msg ai-msg-user';
   userBubble.textContent = question;
@@ -4815,7 +5639,6 @@ const AI_QUESTION_COST = 75;
   input.disabled = true;
   if (sendBtn) sendBtn.disabled = true;
 
-  // 2. Показываем индикатор «Проводник смотрит в карты...»
   const typingBubble = document.createElement('div');
   typingBubble.className = 'ai-msg ai-msg-bot';
   typingBubble.textContent = '🔮 Проводник всматривается в арканы...';
@@ -4823,14 +5646,10 @@ const AI_QUESTION_COST = 75;
   messagesBox.scrollTop = messagesBox.scrollHeight;
 
   try {
-    // Берём URL вашего воркера из переменной в коде (WORKER_URL или MY_WORKER_URL)
-   const workerEndpoint = "https://matrix-oracle-bot.yatipoutka.workers.dev";
-
-    const res = await fetch(`${workerEndpoint}/api/ask`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
+    const res = await window.matrixApiFetch('/api/ask', {
+      method: 'POST',
       body: JSON.stringify({
-        user_id: tgUserId,
+        user_id: currentUserId,
         question: question,
         skin: activeSkin
       })
@@ -4838,29 +5657,37 @@ const AI_QUESTION_COST = 75;
 
     const data = await res.json();
 
-    if (res.status === 402 || data.error === "not_enough_crystals") {
+    if (res.status === 401) {
       typingBubble.remove();
+      if (typeof window.openAuthModal === 'function') window.openAuthModal();
+      return;
+    }
+
+    if (res.status === 402 || data.error === 'not_enough_crystals') {
+      typingBubble.remove();
+
+      if (typeof data.crystals === 'number') {
+        window.userCrystals = Number(data.crystals);
+        if (typeof window.updateWalletUI === 'function') window.updateWalletUI();
+      }
+
       if (typeof window.openStarsShop === 'function') window.openStarsShop();
       return;
     }
 
     if (!res.ok || !data.ok) {
       typingBubble.textContent = '⚠️ Сервер: ' + (data.error || ('HTTP ' + res.status));
-
       return;
     }
 
-    // 3. Выводим живой ответ нейросети и обновляем баланс с сервера
     typingBubble.textContent = data.answer;
     window.userCrystals = Number(data.crystals);
-    localStorage.setItem('userCrystals', String(window.userCrystals));
-    const balEl = document.getElementById("crystal-balance");
-    if (balEl) balEl.textContent = window.userCrystals;
+
+    if (typeof window.updateWalletUI === 'function') window.updateWalletUI();
 
     window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred('success');
   } catch (err) {
-        typingBubble.textContent = '⚠️ Ошибка: ' + (err && err.message ? err.message : String(err));
-
+    typingBubble.textContent = '⚠️ Ошибка: ' + (err && err.message ? err.message : String(err));
   } finally {
     input.disabled = false;
     if (sendBtn) sendBtn.disabled = false;
@@ -4868,7 +5695,6 @@ const AI_QUESTION_COST = 75;
     messagesBox.scrollTop = messagesBox.scrollHeight;
   }
 }
-
 
 // Переключение активной подсветки кнопок на столе
 function setActiveTableProp(propId) {
@@ -5051,32 +5877,33 @@ window.togglePouchPanel = function(shouldOpen) {
     return "friend";
   }
 
-  function getTgUserId() {
-    try {
-      return window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user
-        ? window.Telegram.WebApp.initDataUnsafe.user.id
-        : "guest_demo";
-    } catch (e) {
-      return "guest_demo";
-    }
-  }
-
-  async function drawFromPouch() {
+    async function drawFromPouch() {
     if (isDrawing) return;
+
+    const currentUserId = typeof window.getCurrentUserId === "function"
+      ? window.getCurrentUserId()
+      : "";
+
+    if (!currentUserId) {
+      if (typeof window.openAuthModal === "function") window.openAuthModal();
+      if (typeof window.showToast === "function") {
+        window.showToast("Войдите в профиль, чтобы сохранить попытки и баланс мешочка.");
+      }
+      return;
+    }
+
     isDrawing = true;
 
     if (startBtn) startBtn.disabled = true;
     if (againBtn) againBtn.disabled = true;
 
-    if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.HapticFeedback) {
-      window.Telegram.WebApp.HapticFeedback.impactOccurred("medium");
-    }
+    window.Telegram?.WebApp?.HapticFeedback?.impactOccurred("medium");
 
     if (mainImg) mainImg.classList.add("pouch-panel-shaking");
 
     const randomItem = POUCH_ITEMS[Math.floor(Math.random() * POUCH_ITEMS.length)];
 
-    await new Promise(r => setTimeout(r, 750));
+    await new Promise(resolve => setTimeout(resolve, 750));
     if (mainImg) mainImg.classList.remove("pouch-panel-shaking");
 
     visualEl.innerHTML = `<img src="${randomItem.img}" alt="${randomItem.name}" class="pouch-item-img" onerror="this.outerHTML='<div class=\\'pouch-item-fallback\\'>${randomItem.emoji}</div>'">`;
@@ -5086,11 +5913,10 @@ window.togglePouchPanel = function(shouldOpen) {
     modal.classList.add("active");
 
     try {
-      const response = await fetch("https://matrix-oracle-bot.yatipoutka.workers.dev", {
+      const response = await window.matrixApiFetch("/api/pouch", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          user_id: getTgUserId(),
+          user_id: currentUserId,
           skin: getActiveSkinAura(),
           item_name: randomItem.name,
           item_meaning: randomItem.meaning
@@ -5099,27 +5925,34 @@ window.togglePouchPanel = function(shouldOpen) {
 
       const res = await response.json();
 
-      if (res.ok) {
+      if (response.status === 401) {
+        modal.classList.remove("active");
+        if (typeof window.openAuthModal === "function") window.openAuthModal();
+      } else if (res.ok) {
         textEl.textContent = res.prediction;
+
         if (typeof res.crystals === "number") {
           window.userCrystals = Number(res.crystals);
-          localStorage.setItem("userCrystals", String(window.userCrystals));
-          const balEl = document.getElementById("crystal-balance");
-          if (balEl) balEl.textContent = window.userCrystals;
+          if (typeof window.updateWalletUI === "function") window.updateWalletUI();
         }
-        if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.HapticFeedback) {
-          window.Telegram.WebApp.HapticFeedback.notificationOccurred("success");
-        }
+
+        window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred("success");
       } else if (res.error === "not_enough_crystals") {
         modal.classList.remove("active");
-        const msg = "Бесплатная попытка уже использована сегодня. Для нового вытягивания нужно 35 💎 (у вас: " + res.crystals + " 💎).";
-        if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.showAlert) {
-          window.Telegram.WebApp.showAlert(msg);
+
+        if (typeof res.crystals === "number") {
+          window.userCrystals = Number(res.crystals);
+          if (typeof window.updateWalletUI === "function") window.updateWalletUI();
         }
+
+        if (typeof window.showToast === "function") {
+          window.showToast("Бесплатная попытка использована. Для нового вытягивания нужно 35 💎.");
+        }
+        if (typeof window.openStarsShop === "function") window.openStarsShop();
       } else {
         textEl.textContent = "Знак «" + randomItem.name + "» говорит: " + randomItem.meaning + ".";
       }
-    } catch (e) {
+    } catch (error) {
       textEl.textContent = "Знак «" + randomItem.name + "» сулит: " + randomItem.meaning + ".";
     } finally {
       isDrawing = false;
@@ -5147,6 +5980,81 @@ window.togglePouchPanel = function(shouldOpen) {
       return res;
     };
   }
+})();
+</script>
+<script>
+(function() {
+  const modal = document.getElementById('legalModal');
+  const title = document.getElementById('legalModalTitle');
+  const closeButton = document.getElementById('legalModalClose');
+
+  if (!modal || !title || !closeButton) return;
+
+  const titles = {
+    terms: 'Пользовательское соглашение',
+    privacy: 'Политика конфиденциальности'
+  };
+
+  let activeTrigger = null;
+
+  function openLegalDocument(key, trigger) {
+    const documentEl = modal.querySelector('[data-legal-document="' + key + '"]');
+    if (!documentEl) return;
+
+    modal.querySelectorAll('[data-legal-document]').forEach(function(element) {
+      element.hidden = element !== documentEl;
+    });
+
+    activeTrigger = trigger || null;
+    title.textContent = titles[key] || 'Документ';
+    modal.hidden = false;
+    document.body.classList.add('legal-modal-open');
+    closeButton.focus({ preventScroll: true });
+  }
+
+  function closeLegalDocument() {
+    if (modal.hidden) return;
+
+    modal.hidden = true;
+    document.body.classList.remove('legal-modal-open');
+
+    if (activeTrigger && document.contains(activeTrigger)) {
+      activeTrigger.focus({ preventScroll: true });
+    }
+
+    activeTrigger = null;
+  }
+
+  document.querySelectorAll('[data-legal-open]').forEach(function(button) {
+    button.addEventListener('click', function(event) {
+      event.preventDefault();
+      event.stopPropagation();
+      openLegalDocument(button.dataset.legalOpen, button);
+    });
+  });
+
+  closeButton.addEventListener('click', closeLegalDocument);
+
+  modal.addEventListener('click', function(event) {
+    if (event.target === modal) {
+      closeLegalDocument();
+    }
+  });
+
+  document.addEventListener('keydown', function(event) {
+    if (modal.hidden) return;
+
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeLegalDocument();
+      return;
+    }
+
+    if (event.key === 'Tab') {
+      event.preventDefault();
+      closeButton.focus();
+    }
+  });
 })();
 </script>
 </body>
