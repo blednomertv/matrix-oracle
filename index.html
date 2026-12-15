@@ -4870,7 +4870,7 @@ document.querySelectorAll('.table-prop').forEach((btn) => {
 <script>
 (function() {
   const WORKER_URL = "https://matrix-oracle-bot.yatipoutka.workers.dev";
-  const VK_APP_ID = "ВСТАВИТЬ_VK_APP_ID";
+  const VK_APP_ID = "54964001";
   const GOOGLE_CLIENT_ID = "1056083561541-cjk0g8iii7oae276o17mgvmnmtf5br9a.apps.googleusercontent.com";
   const SESSION_KEY = "matrix_web_session";
   const tg = window.Telegram && window.Telegram.WebApp;
@@ -5015,27 +5015,28 @@ document.querySelectorAll('.table-prop').forEach((btn) => {
   function ensureAuthWidgets() {
     if (session && session.token) return;
 
-    if (!vkRendered && VK_APP_ID !== "ВСТАВИТЬ_VK_APP_ID" && window.VKID) {
+       const VKID = window.VKIDSDK || window.VKID;
+    if (!vkRendered && VK_APP_ID && VK_APP_ID !== "ВСТАВИТЬ_VK_APP_ID" && VKID) {
       const container = document.getElementById("vkid-auth-container");
       if (container) {
         try {
-          window.VKID.Config.init({
+          VKID.Config.init({
             app: Number(VK_APP_ID),
-            redirectUrl: "https://matrixoracle.online/",
+            redirectUrl: "https://" + "matrixoracle" + ".online/",
             state: crypto.randomUUID().replaceAll("-", "") + crypto.randomUUID().replaceAll("-", "")
           });
 
-          const oneTap = new window.VKID.OneTap();
+          const oneTap = new VKID.OneTap();
           oneTap.render({
             container: container,
-            scheme: window.VKID.Scheme.DARK,
-            lang: window.VKID.Languages.RUS,
+            scheme: VKID.Scheme.DARK,
+            lang: VKID.Languages.RUS,
             showAlternativeLogin: true,
             fastAuthEnabled: false,
             styles: { width: 280, height: 44, borderRadius: 12 }
           })
-            .on(window.VKID.OneTapInternalEvents.LOGIN_SUCCESS, handleVkSuccess)
-            .on(window.VKID.WidgetEvents.ERROR, function() {
+            .on(VKID.OneTapInternalEvents.LOGIN_SUCCESS, handleVkSuccess)
+            .on(VKID.WidgetEvents.ERROR, function() {
               notify("Ошибка VK ID. Проверьте настройки приложения и домен.");
             });
 
@@ -5045,6 +5046,7 @@ document.querySelectorAll('.table-prop').forEach((btn) => {
         }
       }
     }
+
 
    if (!googleRendered && GOOGLE_CLIENT_ID && GOOGLE_CLIENT_ID !== "ВСТАВИТЬ_GOOGLE_CLIENT_ID" && window.google && google.accounts && google.accounts.id) {
 
